@@ -39,7 +39,7 @@ export default function Setup() {
     <div className="pt-safe flex min-h-full items-center justify-center p-6">
       <div className="w-full max-w-md">
         <div className="mb-8 text-center">
-          <div className="mx-auto mb-4 grid h-16 w-16 place-items-center rounded-2xl bg-indigo-600 text-3xl font-bold text-white">$</div>
+          <div className="mx-auto mb-4 grid h-16 w-16 place-items-center rounded-2xl bg-honey font-display text-3xl font-bold text-slate-900">$</div>
           <h1 className="text-3xl font-bold">Welcome!</h1>
           <p className="mt-2 text-slate-500 dark:text-slate-400">
             Let's set up your shared budget. Everything stays on this device.

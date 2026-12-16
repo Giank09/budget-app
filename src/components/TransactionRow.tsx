@@ -63,7 +63,7 @@ export default function TransactionRow({ tx, category, settings, onEdit, showDat
       {/* The buttons hidden underneath (revealed by swiping) */}
       <div className="absolute inset-y-0 right-0 flex pointer-fine:hidden" style={{ width: REVEAL }}>
         <button onClick={() => { setOffset(0); onEdit() }} className="flex-1 bg-slate-400 font-semibold text-white dark:bg-slate-600">Edit</button>
-        <button onClick={remove} className="flex-1 bg-red-500 font-semibold text-white">Delete</button>
+        <button onClick={remove} className="flex-1 bg-red-600 font-semibold text-white">Delete</button>
       </div>
 
       {/* The visible row, which slides */}

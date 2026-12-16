@@ -29,9 +29,9 @@ export default function Budget() {
         <div className="mb-3 flex items-end justify-between">
           <div>
             <p className="text-sm text-slate-500 dark:text-slate-400">Spent of {money(totalBudget)}</p>
-            <p className="text-3xl font-bold tabular-nums">{money(totalSpent)}</p>
+            <p className="font-display text-3xl font-bold tabular-nums">{money(totalSpent)}</p>
           </div>
-          <p className={`text-right text-sm font-semibold ${left < 0 ? 'text-red-500' : 'text-emerald-600 dark:text-emerald-400'}`}>
+          <p className={`text-right text-sm font-semibold ${left < 0 ? 'text-red-600 dark:text-red-400' : 'text-emerald-600 dark:text-emerald-400'}`}>
             {left < 0 ? `${money(-left)} over` : `${money(left)} left`}
           </p>
         </div>
@@ -52,7 +52,7 @@ export default function Budget() {
             </div>
             <ProgressBar value={c.spent} max={c.budget} color={progressColor(c.spent, c.budget)} />
             {c.budget > 0 && c.spent > c.budget && (
-              <p className="mt-1 text-xs font-medium text-red-500">{money(c.spent - c.budget)} over budget</p>
+              <p className="mt-1 text-xs font-medium text-red-600 dark:text-red-400">{money(c.spent - c.budget)} over budget</p>
             )}
           </Link>
         ))}

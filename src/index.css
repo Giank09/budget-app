@@ -4,16 +4,113 @@
 /* Dark mode turns on when the <html> tag has the "dark" class (we set it in lib/theme.ts). */
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* ---------- Fonts (saved inside the app so they work offline) ----------
+   Bricolage Grotesque: headings and the big money numbers.
+   Figtree: everything else. Both are free fonts (SIL Open Font License). */
+@font-face {
+  font-family: "Bricolage Grotesque";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 800;
+  src: url("./assets/fonts/bricolage-grotesque.woff2") format("woff2-variations");
+}
+@font-face {
+  font-family: "Figtree";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 300 900;
+  src: url("./assets/fonts/figtree.woff2") format("woff2-variations");
+}
+
+/* ---------- The app's colors ----------
+   Gian's palette: Honey Bronze #F6BD60, Linen #F7EDE2, Cotton Rose #F5CAC3,
+   Muted Teal #84A59D, Light Coral #F28482.
+   Instead of changing every screen, we repaint Tailwind's color families:
+   - "slate" (the greys) becomes warm greys built around Linen
+   - "indigo" (the main accent): light shades are Cotton Rose, dark shades are Muted Teal
+   - "amber" / "red" / "emerald" (the budget bar colors) become Honey, Coral and a sage green
+   Darker versions of each color are used for text so it stays easy to read. */
+@theme {
+  --font-sans: "Figtree", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-display: "Bricolage Grotesque", "Figtree", system-ui, sans-serif;
+
+  /* Cards get a fine outline instead of a grey shadow */
+  --shadow-sm: 0 0 0 1px rgb(67 59 53 / 0.08), 0 1px 2px rgb(67 59 53 / 0.05);
+
+  --color-linen: #f7ede2;
+  --color-honey: #f6bd60;
+  --color-rose: #f5cac3;
+  --color-teal: #84a59d;
+  --color-coral: #f28482;
+
+  --color-slate-50: #fcf8f3;
+  --color-slate-100: #f7ede2;
+  --color-slate-200: #ecdfd2;
+  --color-slate-300: #d8c8b8;
+  --color-slate-400: #a8998b;
+  --color-slate-500: #776b61;
+  --color-slate-600: #5b5048;
+  --color-slate-700: #433b35;
+  --color-slate-800: #302a26;
+  --color-slate-900: #231f1c;
+  --color-slate-950: #181513;
+
+  --color-indigo-50: #fdf2f0;
+  --color-indigo-100: #fae0db;
+  --color-indigo-200: #f5cac3;
+  --color-indigo-300: #b5cdc6;
+  --color-indigo-400: #a3c1b9;
+  --color-indigo-500: #84a59d;
+  --color-indigo-600: #4f7a70;
+  --color-indigo-700: #416960;
+  --color-indigo-800: #355750;
+  --color-indigo-900: #2b4742;
+  --color-indigo-950: #1e322e;
+
+  --color-amber-50: #fef6e7;
+  --color-amber-200: #fadba6;
+  --color-amber-400: #f6bd60;
+  --color-amber-900: #6b4a12;
+  --color-amber-950: #3a2a0f;
+
+  --color-red-50: #fdeeed;
+  --color-red-200: #f8c6c5;
+  --color-red-400: #f5a09e;
+  --color-red-500: #f28482;
+  --color-red-600: #c0504e;
+  --color-red-900: #5c2524;
+  --color-red-950: #3b1918;
+
+  --color-emerald-400: #93c9a7;
+  --color-emerald-500: #6db38a;
+  --color-emerald-600: #3f7f5c;
+}
+
 html, body, #root {
   height: 100%;
 }
 
 body {
   @apply bg-slate-100 text-slate-900 antialiased dark:bg-slate-950 dark:text-slate-100;
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-family: var(--font-sans);
   /* Stop iOS from zooming text on rotate and from highlighting taps in grey */
   -webkit-text-size-adjust: 100%;
   -webkit-tap-highlight-color: transparent;
+}
+
+/* Every heading uses the display font, slightly tightened. */
+h1, h2, h3 {
+  font-family: var(--font-display);
+  letter-spacing: -0.01em;
+}
+h1 {
+  letter-spacing: -0.025em;
+}
+
+/* A clear outline when moving around with the keyboard (Tab key) */
+:focus-visible {
+  outline: 2px solid var(--color-indigo-500);
+  outline-offset: 2px;
 }
 
 /* Extra space so content isn't hidden behind the iPhone home bar */
@@ -33,5 +130,13 @@ body {
   from { opacity: 0; }
   to { opacity: 1; }
 }
-.animate-slide-up { animation: slide-up 0.22s ease-out; }
+.animate-slide-up { animation: slide-up 0.24s cubic-bezier(0.2, 0.8, 0.2, 1); }
 .animate-fade-in { animation: fade-in 0.18s ease-out; }
+
+/* People who turned on "Reduce motion" on their device get no sliding. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

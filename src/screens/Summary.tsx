@@ -38,7 +38,7 @@ export default function Summary() {
     <>
       <header className="mb-4 flex flex-wrap items-center gap-2">
         <Link to="/" aria-label="Back" className="-ml-2 rounded-full p-2 hover:bg-slate-200 dark:hover:bg-slate-800"><BackIcon /></Link>
-        <h1 className="flex-1 text-2xl font-bold">Monthly summary</h1>
+        <h1 className="flex-1 text-[1.9rem] leading-tight font-bold">Monthly summary</h1>
         <MonthSwitcher month={month} label={monthLabel(month)} onChange={(m) => { setMonth(m); setActive(null) }} />
       </header>
 
@@ -47,12 +47,12 @@ export default function Summary() {
         <Card className="grid grid-cols-2 gap-4">
           <div>
             <p className="text-sm text-slate-500 dark:text-slate-400">Spent in {monthLabel(month).split(' ')[0]}</p>
-            <p className="text-2xl font-bold tabular-nums">{money(total)}</p>
+            <p className="font-display text-2xl font-bold tabular-nums">{money(total)}</p>
           </div>
           <div>
             <p className="text-sm text-slate-500 dark:text-slate-400">vs. {monthLabel(shiftMonth(month, -1)).split(' ')[0]}</p>
-            <p className="text-2xl font-bold tabular-nums">{money(lastTotal)}</p>
-            <p className={`text-sm font-semibold ${diff > 0 ? 'text-red-500' : 'text-emerald-600 dark:text-emerald-400'}`}>
+            <p className="font-display text-2xl font-bold tabular-nums">{money(lastTotal)}</p>
+            <p className={`text-sm font-semibold ${diff > 0 ? 'text-red-600 dark:text-red-400' : 'text-emerald-600 dark:text-emerald-400'}`}>
               {lastTotal === 0 ? '' : diff === 0 ? 'Same as last month' : `${diff > 0 ? '▲' : '▼'} ${money(Math.abs(diff))} ${diff > 0 ? 'more' : 'less'}`}
             </p>
           </div>
@@ -77,13 +77,13 @@ export default function Summary() {
                   activeSlice ? (
                     <>
                       <span className="text-sm">{activeSlice.label}</span>
-                      <span className="text-xl font-bold tabular-nums">{money(activeSlice.value)}</span>
+                      <span className="font-display text-xl font-bold tabular-nums">{money(activeSlice.value)}</span>
                       <span className="text-xs text-slate-500 dark:text-slate-400">{Math.round((activeSlice.value / total) * 100)}% of spending</span>
                     </>
                   ) : (
                     <>
                       <span className="text-xs text-slate-500 dark:text-slate-400">Total</span>
-                      <span className="text-xl font-bold tabular-nums">{money(total)}</span>
+                      <span className="font-display text-xl font-bold tabular-nums">{money(total)}</span>
                     </>
                   )
                 }
@@ -106,7 +106,7 @@ export default function Summary() {
                         <span className="block text-xs font-normal text-slate-500 dark:text-slate-400">{Math.round((c.spent / total) * 100)}% of spending</span>
                       </span>
                       <span className="text-right font-semibold tabular-nums">{money(c.spent)}</span>
-                      <span className={`w-20 shrink-0 text-right text-xs tabular-nums ${last > 0 && change > 0 ? 'text-red-500' : last > 0 && change < 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-400'}`}>
+                      <span className={`w-20 shrink-0 text-right text-xs tabular-nums ${last > 0 && change > 0 ? 'text-red-600 dark:text-red-400' : last > 0 && change < 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-400'}`}>
                         {last === 0 ? 'new' : change === 0 ? 'same' : `${change > 0 ? '▲' : '▼'} ${money(Math.abs(change))}`}
                       </span>
                     </li>

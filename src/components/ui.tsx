@@ -14,7 +14,7 @@ export function Card({ children, className = '', flush }: { children: ReactNode;
 export function ScreenHeader({ title, right }: { title: string; right?: ReactNode }) {
   return (
     <header className="mb-4 flex items-center justify-between">
-      <h1 className="text-2xl font-bold">{title}</h1>
+      <h1 className="text-[1.9rem] leading-tight font-bold">{title}</h1>
       {right}
     </header>
   )
@@ -49,21 +49,22 @@ export function ProgressBar({ value, max, color }: { value: number; max: number;
 }
 
 // A round progress ring, used on Home. Children are shown in the middle.
-export function Ring({ value, max, color, size = 180, children }: {
+export function Ring({ value, max, color, size = 180, trackClass, children }: {
   value: number
+  trackClass?: string // the color of the empty part of the ring
   max: number
   color: string
   size?: number
   children?: ReactNode
 }) {
-  const stroke = 14
+  const stroke = 12
   const r = (size - stroke) / 2
   const circumference = 2 * Math.PI * r
   const pct = max > 0 ? Math.min(1, value / max) : 0
   return (
     <div className="relative" style={{ width: size, height: size }}>
       <svg width={size} height={size} className="-rotate-90">
-        <circle cx={size / 2} cy={size / 2} r={r} strokeWidth={stroke} className="fill-none stroke-slate-100 dark:stroke-slate-800" />
+        <circle cx={size / 2} cy={size / 2} r={r} strokeWidth={stroke} className={`fill-none ${trackClass ?? 'stroke-slate-100 dark:stroke-slate-800'}`} />
         <circle
           cx={size / 2}
           cy={size / 2}

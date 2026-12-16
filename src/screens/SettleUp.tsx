@@ -49,7 +49,7 @@ export default function SettleUp() {
     <>
       <header className="mb-4 flex items-center gap-2">
         <Link to="/" aria-label="Back" className="-ml-2 rounded-full p-2 hover:bg-slate-200 dark:hover:bg-slate-800"><BackIcon /></Link>
-        <h1 className="text-2xl font-bold">Settle up</h1>
+        <h1 className="text-[1.9rem] leading-tight font-bold">Settle up</h1>
       </header>
 
       <div className="space-y-4">
@@ -66,7 +66,7 @@ export default function SettleUp() {
               <p className="text-slate-500 dark:text-slate-400">
                 <b className="text-slate-900 dark:text-slate-100">{debtor}</b> owes <b className="text-slate-900 dark:text-slate-100">{creditor}</b>
               </p>
-              <p className="my-2 text-5xl font-bold tabular-nums text-indigo-600 dark:text-indigo-400">{money(Math.abs(balance))}</p>
+              <p className="my-2 font-display text-5xl font-bold tabular-nums text-indigo-600 dark:text-indigo-400">{money(Math.abs(balance))}</p>
               <button onClick={onSettle} className="mt-3 w-full rounded-2xl bg-indigo-600 py-3.5 font-semibold text-white active:scale-[0.98]">
                 Mark as settled
               </button>
