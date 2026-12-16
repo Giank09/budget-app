@@ -138,6 +138,29 @@ export interface Settlement extends Synced {
   createdAt: number
 }
 
+// A shopping list for one store (e.g. Aldi). When you press "Buy", one expense is added
+// for the total and the list moves to "Past trips".
+export interface GroceryList extends Synced {
+  id?: number
+  store: string // "Aldi", "Sam's Club", or any name you type
+  status: 'open' | 'bought'
+  boughtDate?: string // "YYYY-MM-DD", the day you pressed Buy
+  total?: number // cents actually paid (the receipt total entered when buying)
+  transactionId?: number // the expense that "Buy" added
+  createdAt: number
+}
+
+// One thing on a grocery list. The price is for ONE of it; the line total is price × quantity.
+export interface GroceryItem extends Synced {
+  id?: number
+  listId: number
+  name: string
+  qty: number
+  price: number // cents for one
+  inCart: 0 | 1 // ticked off while shopping
+  createdAt: number
+}
+
 // The database itself. The strings list which fields we can search/sort by quickly.
 export const db = new Dexie('our-budget') as Dexie & {
   bankItems: EntityTable<BankItem, 'id'>
@@ -148,6 +171,8 @@ export const db = new Dexie('our-budget') as Dexie & {
   recurring: EntityTable<Recurring, 'id'>
   goals: EntityTable<Goal, 'id'>
   settlements: EntityTable<Settlement, 'id'>
+  groceryLists: EntityTable<GroceryList, 'id'>
+  groceryItems: EntityTable<GroceryItem, 'id'>
   tombstones: EntityTable<Tombstone, 'key'>
 }
 
@@ -186,3 +211,9 @@ db.version(3)
     tombstones: 'key, pushed',
   })
   .upgrade(upgradeToSync)
+
+// Version 4: grocery lists. Two new tables; nothing else changes.
+db.version(4).stores({
+  groceryLists: '++id, status, uid',
+  groceryItems: '++id, listId, uid',
+})
