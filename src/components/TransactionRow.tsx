@@ -3,16 +3,19 @@
 // - Computer with a mouse: Edit and Delete buttons appear on the right.
 import { useRef, useState } from 'react'
 import type { Category, Settings, Transaction } from '../db/db'
+import { friendlyDate } from '../lib/dates'
 import { formatMoney } from '../lib/money'
 import { deleteTransaction } from '../lib/transactions'
 
 const REVEAL = 144 // how far (in pixels) the row slides to show the buttons
 
-export default function TransactionRow({ tx, category, settings, onEdit }: {
+export default function TransactionRow({ tx, category, settings, onEdit, showDate, compact }: {
   tx: Transaction
   category?: Category
   settings: Settings
   onEdit: () => void
+  showDate?: boolean // show the date in the small grey line (for lists not grouped by day)
+  compact?: boolean // no Edit/Delete buttons for mouse users (click the row to edit)
 }) {
   const [offset, setOffset] = useState(0) // how far the row is slid left right now
   const [dragging, setDragging] = useState(false)
@@ -65,7 +68,7 @@ export default function TransactionRow({ tx, category, settings, onEdit }: {
 
       {/* The visible row, which slides */}
       <div
-        className={`relative flex touch-pan-y items-center gap-3 bg-white px-5 py-3 select-none dark:bg-slate-900 ${dragging ? '' : 'transition-transform'}`}
+        className={`relative flex touch-pan-y items-center gap-3 bg-white px-5 py-3 select-none pointer-fine:cursor-pointer dark:bg-slate-900 ${dragging ? '' : 'transition-transform'}`}
         style={{ transform: `translateX(${offset}px)` }}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
@@ -79,6 +82,7 @@ export default function TransactionRow({ tx, category, settings, onEdit }: {
         <div className="min-w-0 flex-1">
           <div className="truncate font-medium">{tx.note || category?.name || 'Unknown'}</div>
           <div className="truncate text-xs text-slate-500 dark:text-slate-400">
+            {showDate ? `${friendlyDate(tx.date)} · ` : ''}
             {tx.note ? `${category?.name} · ` : ''}
             {names[tx.paidBy]} {tx.kind === 'income' ? 'received' : 'paid'} · {whose}
           </div>
@@ -87,8 +91,8 @@ export default function TransactionRow({ tx, category, settings, onEdit }: {
           {sign}{formatMoney(tx.amount, settings.currency)}
         </span>
 
-        {/* Mouse users: buttons shown on hover (or always faintly) */}
-        <div className="hidden gap-1 pointer-fine:flex">
+        {/* Mouse users on wider windows get Edit/Delete buttons. Clicking the row also edits. */}
+        <div className={`hidden gap-1 ${compact ? '' : 'sm:pointer-fine:flex'}`}>
           <button
             onClick={(e) => { e.stopPropagation(); onEdit() }}
             className="rounded-lg px-2 py-1 text-xs font-medium text-slate-500 opacity-60 group-hover:opacity-100 hover:bg-slate-100 dark:hover:bg-slate-800"

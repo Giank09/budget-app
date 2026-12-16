@@ -1,25 +1,121 @@
-// Home tab. In Phase 3 this gets the "Left to spend" number, the ring and recent transactions.
+// Home tab: this month at a glance.
+// - "Left to spend" = total of all category budgets minus everything spent this month
+// - A ring showing spent vs. budget
+// - The 4 categories with the most spending, and the 5 newest transactions
+import { useLiveQuery } from 'dexie-react-hooks'
 import { Link } from 'react-router-dom'
 import { GearIcon } from '../components/Icons'
-import { ComingSoon } from '../components/ui'
+import TransactionRow from '../components/TransactionRow'
+import { Card, ProgressBar, Ring } from '../components/ui'
+import { db } from '../db/db'
+import { monthRange, progressColor, progressHex, useMonthBudget } from '../lib/budget'
+import { monthLabel, monthOf, todayISO } from '../lib/dates'
+import { formatMoney } from '../lib/money'
+import { useQuickAdd } from '../lib/quickAdd'
 import { useSettings } from '../lib/useSettings'
 
 export default function Home() {
   const settings = useSettings()
+  const openQuickAdd = useQuickAdd()
+  const today = todayISO()
+  const month = monthOf(today)
+  const data = useMonthBudget(month)
+  // The 5 newest transactions (any month), newest date first.
+  const recent = useLiveQuery(async () => {
+    const list = await db.transactions.orderBy('date').reverse().limit(20).toArray()
+    return list.sort((a, b) => b.date.localeCompare(a.date) || b.createdAt - a.createdAt).slice(0, 5)
+  })
+
+  if (!settings || !data || !recent) return null
+  const money = (c: number) => formatMoney(c, settings.currency)
+  const { totalBudget, totalSpent, totalIncome, expenseCategories, categories } = data
+  const left = totalBudget - totalSpent
+  const daysLeft = monthRange(month).days - Number(today.slice(8)) + 1
+  const topCategories = [...expenseCategories].filter((c) => c.spent > 0).sort((a, b) => b.spent - a.spent).slice(0, 4)
+  const categoryById = new Map(categories.map((c) => [c.id!, c]))
+
   return (
     <>
       <header className="mb-6 flex items-center justify-between">
         <div>
-          <p className="text-sm text-slate-500 dark:text-slate-400">Hi there 👋</p>
+          <p className="text-sm text-slate-500 dark:text-slate-400">{monthLabel(month)}</p>
           <h1 className="text-2xl font-bold">
-            {settings?.personA} & {settings?.personB}
+            {settings.personA} & {settings.personB}
           </h1>
         </div>
         <Link to="/settings" aria-label="Settings" className="grid h-11 w-11 place-items-center rounded-full bg-white shadow-sm dark:bg-slate-900">
           <GearIcon className="h-5 w-5" />
         </Link>
       </header>
-      <ComingSoon phase={3} what="The monthly dashboard" />
+
+      <div className="grid gap-4 md:grid-cols-2 [&>*]:min-w-0">
+        {/* The big number and the ring */}
+        <Card className="flex flex-col items-center md:col-span-2 md:flex-row md:justify-around">
+          <div className="mb-4 text-center md:mb-0 md:text-left">
+            <p className="text-sm font-medium text-slate-500 dark:text-slate-400">{left < 0 ? 'Over budget this month' : 'Left to spend this month'}</p>
+            <p className={`text-5xl font-bold tracking-tight tabular-nums ${left < 0 ? 'text-red-500' : ''}`}>{money(Math.abs(left))}</p>
+            {left > 0 && daysLeft > 0 && (
+              <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+                {daysLeft} {daysLeft === 1 ? 'day' : 'days'} left · about {money(Math.floor(left / daysLeft))} a day
+              </p>
+            )}
+          </div>
+          <Ring value={totalSpent} max={totalBudget} color={progressHex(totalSpent, totalBudget)} size={170}>
+            <span className="text-xs text-slate-500 dark:text-slate-400">Spent</span>
+            <span className="text-xl font-bold tabular-nums">{money(totalSpent)}</span>
+            <span className="text-xs text-slate-500 dark:text-slate-400">of {money(totalBudget)}</span>
+          </Ring>
+        </Card>
+
+        {/* Top categories */}
+        <Card>
+          <div className="mb-3 flex items-center justify-between">
+            <h2 className="font-semibold">Top categories</h2>
+            <Link to="/budget" className="text-sm font-medium text-indigo-600 dark:text-indigo-400">See all</Link>
+          </div>
+          {topCategories.length === 0 ? (
+            <p className="text-sm text-slate-500 dark:text-slate-400">No spending yet this month.</p>
+          ) : (
+            <div className="space-y-4">
+              {topCategories.map((c) => (
+                <Link key={c.id} to={`/budget/${c.id}`} className="block">
+                  <div className="mb-1.5 flex items-center gap-2 text-sm">
+                    <span>{c.icon}</span>
+                    <span className="flex-1 font-medium">{c.name}</span>
+                    <span className="tabular-nums">
+                      <b>{money(c.spent)}</b>
+                      {c.budget > 0 && <span className="text-slate-500 dark:text-slate-400"> / {money(c.budget)}</span>}
+                    </span>
+                  </div>
+                  <ProgressBar value={c.spent} max={c.budget} color={progressColor(c.spent, c.budget)} />
+                </Link>
+              ))}
+            </div>
+          )}
+          {totalIncome > 0 && (
+            <p className="mt-4 border-t border-slate-100 pt-3 text-sm text-slate-500 dark:border-slate-800 dark:text-slate-400">
+              Income this month: <b className="text-emerald-600 dark:text-emerald-400">{money(totalIncome)}</b>
+            </p>
+          )}
+        </Card>
+
+        {/* Recent transactions */}
+        <Card flush>
+          <div className="flex items-center justify-between px-5 pt-5 pb-2">
+            <h2 className="font-semibold">Recent</h2>
+            <Link to="/transactions" className="text-sm font-medium text-indigo-600 dark:text-indigo-400">See all</Link>
+          </div>
+          {recent.length === 0 ? (
+            <p className="px-5 pb-5 text-sm text-slate-500 dark:text-slate-400">Nothing yet. Tap + to add your first expense.</p>
+          ) : (
+            <div className="divide-y divide-slate-100 overflow-hidden rounded-b-3xl dark:divide-slate-800">
+              {recent.map((t) => (
+                <TransactionRow key={t.id} tx={t} category={categoryById.get(t.categoryId)} settings={settings} onEdit={() => openQuickAdd(t)} showDate compact />
+              ))}
+            </div>
+          )}
+        </Card>
+      </div>
     </>
   )
 }

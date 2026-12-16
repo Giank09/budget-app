@@ -1,10 +1,12 @@
 // Settings: change names, currency and theme, and see whether storage is protected.
 // Backup and restore buttons arrive in Phase 6.
+import { useLiveQuery } from 'dexie-react-hooks'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
+import CategorySheet from '../components/CategorySheet'
 import { BackIcon } from '../components/Icons'
 import { Card, inputClass } from '../components/ui'
-import { db, type Settings as S } from '../db/db'
+import { db, type Category, type Settings as S } from '../db/db'
 import { CURRENCIES } from '../lib/money'
 import { isStoragePersistent, requestPersistentStorage } from '../lib/storage'
 import { useSettings } from '../lib/useSettings'
@@ -12,6 +14,9 @@ import { useSettings } from '../lib/useSettings'
 export default function Settings() {
   const settings = useSettings()
   const [persistent, setPersistent] = useState<boolean | null>(null)
+  // Income categories are managed here (expense categories live on the Budget tab).
+  const incomeCategories = useLiveQuery(() => db.categories.where('kind').equals('income').filter((c) => !c.archived).sortBy('order'))
+  const [editingCategory, setEditingCategory] = useState<Category | 'new' | null>(null)
 
   useEffect(() => {
     isStoragePersistent().then(setPersistent)
@@ -71,6 +76,21 @@ export default function Settings() {
         </Card>
 
         <Card className="space-y-2">
+          <h2 className="font-semibold">Income categories</h2>
+          <p className="text-sm text-slate-500 dark:text-slate-400">Expense categories and their budgets are on the Budget tab.</p>
+          <div className="flex flex-wrap gap-2">
+            {incomeCategories?.map((c) => (
+              <button key={c.id} onClick={() => setEditingCategory(c)} className="rounded-2xl bg-slate-100 px-3 py-2 text-sm font-medium dark:bg-slate-800">
+                {c.icon} {c.name}
+              </button>
+            ))}
+            <button onClick={() => setEditingCategory('new')} className="rounded-2xl border-2 border-dashed border-slate-300 px-3 py-1.5 text-sm font-medium text-slate-500 dark:border-slate-700">
+              + New
+            </button>
+          </div>
+        </Card>
+
+        <Card className="space-y-2">
           <h2 className="font-semibold">Storage</h2>
           <p className="text-sm text-slate-500 dark:text-slate-400">
             {persistent === null
@@ -93,6 +113,14 @@ export default function Settings() {
           </button>
         </Card>
       </div>
+
+      {editingCategory && (
+        <CategorySheet
+          category={editingCategory === 'new' ? undefined : editingCategory}
+          kind="income"
+          onClose={() => setEditingCategory(null)}
+        />
+      )}
     </>
   )
 }

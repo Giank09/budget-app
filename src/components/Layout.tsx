@@ -45,7 +45,7 @@ export default function Layout() {
             <NavLink
               key={to}
               to={to}
-              end
+              end={to === '/'}
               className={({ isActive }) =>
                 `flex items-center gap-3 rounded-2xl px-4 py-3 font-medium ${
                   isActive
@@ -102,7 +102,7 @@ function TabLink({ to, label, Icon }: (typeof tabs)[number]) {
   return (
     <NavLink
       to={to}
-      end
+      end={to === '/'}
       className={({ isActive }) =>
         `flex flex-col items-center gap-1 py-2 text-[11px] font-medium ${
           isActive ? 'text-indigo-600 dark:text-indigo-400' : 'text-slate-500 dark:text-slate-400'

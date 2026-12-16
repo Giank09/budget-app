@@ -8,6 +8,7 @@ import Layout from './components/Layout'
 import { applyTheme } from './lib/theme'
 import { useSettings } from './lib/useSettings'
 import Budget from './screens/Budget'
+import CategoryDetail from './screens/CategoryDetail'
 import Goals from './screens/Goals'
 import Home from './screens/Home'
 import Settings from './screens/Settings'
@@ -38,6 +39,7 @@ export default function App() {
         <Route element={<Layout />}>
           <Route path="/" element={<Home />} />
           <Route path="/budget" element={<Budget />} />
+          <Route path="/budget/:id" element={<CategoryDetail />} />
           <Route path="/transactions" element={<Transactions />} />
           <Route path="/goals" element={<Goals />} />
           <Route path="/settings" element={<Settings />} />
