@@ -22,11 +22,20 @@ export async function runRecurringBills() {
       for (let i = 0; i < 12 && month <= thisMonth; i++) {
         // This month's bill only goes in once its day has arrived.
         if (month === thisMonth && bill.dayOfMonth > dayToday) break
+        const date = `${month}-${String(bill.dayOfMonth).padStart(2, '0')}`
+        // Same uid on both phones, so if both phones add this month's bill it only counts once.
+        const uid = bill.uid ? `rec:${bill.uid}:${month}` : undefined
+        if (uid && (await db.transactions.where('uid').equals(uid).count())) {
+          lastAdded = month
+          month = shiftMonth(month, 1)
+          continue
+        }
         await db.transactions.add({
+          uid,
           kind: bill.kind,
           amount: bill.amount,
           categoryId: bill.categoryId,
-          date: `${month}-${String(bill.dayOfMonth).padStart(2, '0')}`,
+          date,
           note: bill.name,
           paidBy: bill.paidBy,
           split: bill.split,

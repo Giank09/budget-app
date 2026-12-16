@@ -1,19 +1,21 @@
 // Settings: change names, currency and theme, and see whether storage is protected.
-// Backup and restore buttons arrive in Phase 6.
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import CategorySheet from '../components/CategorySheet'
+import SyncCard from '../components/SyncCard'
 import { BackIcon } from '../components/Icons'
 import { Card, inputClass } from '../components/ui'
 import { db, type Category, type Settings as S } from '../db/db'
 import { exportBackup, exportCSV, readBackupFile, restoreBackup } from '../lib/backup'
 import { CURRENCIES } from '../lib/money'
 import { isStoragePersistent, requestPersistentStorage } from '../lib/storage'
+import { isSyncOn, turnSyncOff, useSyncStatus } from '../lib/sync'
 import { useSettings } from '../lib/useSettings'
 
 export default function Settings() {
   const settings = useSettings()
+  const sync = useSyncStatus()
   const [persistent, setPersistent] = useState<boolean | null>(null)
   // Income categories are managed here (expense categories live on the Budget tab).
   const incomeCategories = useLiveQuery(() => db.categories.where('kind').equals('income').filter((c) => !c.archived).sortBy('order'))
@@ -38,7 +40,8 @@ export default function Settings() {
     try {
       const { backup, count } = await readBackupFile(file)
       const when = backup.exportedAt ? new Date(backup.exportedAt).toLocaleString() : 'an unknown date'
-      if (!confirm(`Restore this backup from ${when} with ${count} transactions?\n\nEverything currently on this device will be REPLACED.`)) return
+      const synced = isSyncOn() ? "\n\nSync is on, so the other phone will be replaced with this backup too." : ''
+      if (!confirm(`Restore this backup from ${when} with ${count} transactions?\n\nEverything currently on this device will be REPLACED.${synced}`)) return
       await restoreBackup(backup)
       setBackupMessage(`✅ Restored ${count} transactions.`)
     } catch (err) {
@@ -47,7 +50,9 @@ export default function Settings() {
   }
 
   async function eraseEverything() {
-    if (!confirm('Erase ALL data on this device and start over? This cannot be undone.')) return
+    const synced = isSyncOn() ? '\n\nSync will be turned off on this phone. The other phone keeps its data, and you can turn sync back on later to get everything back.' : ''
+    if (!confirm(`Erase ALL data on this device and start over? This cannot be undone.${synced}`)) return
+    turnSyncOff()
     await db.delete() // removes the whole database
     location.reload() // reopening the app recreates it empty
   }
@@ -94,6 +99,8 @@ export default function Settings() {
           </div>
         </Card>
 
+        <SyncCard />
+
         <Link to="/banks" className="flex items-center gap-3 rounded-3xl bg-white p-5 shadow-sm dark:bg-slate-900">
           <span className="text-2xl">🏦</span>
           <span className="flex-1">
@@ -130,7 +137,7 @@ export default function Settings() {
         <Card className="space-y-3">
           <h2 className="font-semibold">Backup &amp; restore</h2>
           <p className="text-sm text-slate-500 dark:text-slate-400">
-            Your data only lives on this device. Save a backup now and then (to Files, iCloud Drive, OneDrive or email) so you can restore it if the device is lost or reset.
+            {sync.on ? 'Your data is on both phones, but a backup is still a good safety net.' : 'Your data only lives on this device.'} Save a backup now and then (to Files, iCloud Drive, OneDrive or email) so you can restore it if the device is lost or reset.
           </p>
           <p className="text-sm">
             Last backup: <b>{settings.lastBackupAt ? new Date(settings.lastBackupAt).toLocaleDateString(undefined, { dateStyle: 'medium' }) : 'never'}</b>

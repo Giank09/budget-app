@@ -38,7 +38,8 @@ export class BankError extends Error {
   }
 }
 
-async function call<T>(path: string, body: object = {}): Promise<T> {
+// Sends one request to your server (used for banks and for syncing the two phones).
+export async function call<T>(path: string, body: object = {}): Promise<T> {
   const { url, passphrase } = getServer()
   if (!url) throw new BankError('The server address is not set yet.')
   let res: Response
@@ -356,7 +357,8 @@ export async function applyPages(item: BankItem, pages: SyncPage[]): Promise<Syn
         const amount = Math.round(Math.abs(bt.amount) * 100)
         if (amount === 0) continue
 
-        const existing = await db.transactions.where('bankTxnId').equals(bt.id).first()
+        const existing =
+          (await db.transactions.where('bankTxnId').equals(bt.id).first()) ?? (await db.transactions.where('uid').equals(`bank:${bt.id}`).first())
         if (existing) {
           // Changed at the bank. Only update ones the bank created; your own edits win.
           if (existing.fromBank && (existing.amount !== amount || existing.date !== bt.date || existing.kind !== kind)) {
@@ -387,6 +389,7 @@ export async function applyPages(item: BankItem, pages: SyncPage[]): Promise<Syn
         const categoryId = guessCategory(bt, kind, categories, rules)
         if (categoryId === undefined) continue
         await db.transactions.add({
+          uid: `bank:${bt.id}`, // the same on both phones, so a charge synced by both is only added once
           kind,
           amount,
           categoryId,
