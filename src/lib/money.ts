@@ -25,3 +25,9 @@ export function toCents(text: string) {
   const n = Number(text.replace(',', '.'))
   return Number.isFinite(n) ? Math.round(n * 100) : 0
 }
+
+// "USD" -> "$", "EUR" -> "€"
+export function currencySymbol(currency: string) {
+  const parts = new Intl.NumberFormat(undefined, { style: 'currency', currency }).formatToParts(0)
+  return parts.find((p) => p.type === 'currency')?.value ?? currency
+}

@@ -14,3 +14,21 @@ export function toISO(d: Date) {
 export function monthOf(iso: string) {
   return iso.slice(0, 7)
 }
+
+// "2026-12-16" -> "Today", "Yesterday", or "Mon, Dec 14"
+export function friendlyDate(iso: string) {
+  if (iso === todayISO()) return 'Today'
+  const y = new Date()
+  y.setDate(y.getDate() - 1)
+  if (iso === toISO(y)) return 'Yesterday'
+  const [yr, m, d] = iso.split('-').map(Number)
+  const date = new Date(yr, m - 1, d)
+  const sameYear = yr === new Date().getFullYear()
+  return date.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric', year: sameYear ? undefined : 'numeric' })
+}
+
+// "2026-12" -> "December 2026"
+export function monthLabel(month: string) {
+  const [yr, m] = month.split('-').map(Number)
+  return new Date(yr, m - 1, 1).toLocaleDateString(undefined, { month: 'long', year: 'numeric' })
+}

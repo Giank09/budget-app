@@ -4,7 +4,9 @@
 import { useState } from 'react'
 import { NavLink, Outlet } from 'react-router-dom'
 import { BudgetIcon, GoalIcon, HomeIcon, ListIcon, PlusIcon } from './Icons'
-import QuickAddPlaceholder from './QuickAddPlaceholder'
+import type { Transaction } from '../db/db'
+import { QuickAddContext } from '../lib/quickAdd'
+import QuickAddSheet from './QuickAddSheet'
 
 const tabs = [
   { to: '/', label: 'Home', Icon: HomeIcon },
@@ -14,9 +16,17 @@ const tabs = [
 ]
 
 export default function Layout() {
+  // Is the quick-add sheet open? "editing" holds the transaction being edited, if any.
   const [addOpen, setAddOpen] = useState(false)
+  const [editing, setEditing] = useState<Transaction | undefined>()
+
+  function openQuickAdd(tx?: Transaction) {
+    setEditing(tx)
+    setAddOpen(true)
+  }
 
   return (
+    <QuickAddContext.Provider value={openQuickAdd}>
     <div className="flex h-full">
       {/* ---------- Sidebar (only on wide screens: "lg:" means 1024px and up) ---------- */}
       <aside className="hidden w-64 shrink-0 flex-col border-r border-slate-200 bg-white p-5 lg:flex dark:border-slate-800 dark:bg-slate-900">
@@ -25,7 +35,7 @@ export default function Layout() {
           Our Budget
         </div>
         <button
-          onClick={() => setAddOpen(true)}
+          onClick={() => openQuickAdd()}
           className="mb-6 flex items-center justify-center gap-2 rounded-2xl bg-indigo-600 py-3 font-semibold text-white active:scale-[0.98]"
         >
           <PlusIcon className="h-5 w-5" /> Add transaction
@@ -67,7 +77,7 @@ export default function Layout() {
           {/* The big round "+" in the middle */}
           <div className="flex justify-center">
             <button
-              onClick={() => setAddOpen(true)}
+              onClick={() => openQuickAdd()}
               aria-label="Add transaction"
               className="-mt-6 grid h-16 w-16 place-items-center rounded-full bg-indigo-600 text-white shadow-lg shadow-indigo-600/30 active:scale-95"
             >
@@ -80,8 +90,10 @@ export default function Layout() {
         </div>
       </nav>
 
-      {addOpen && <QuickAddPlaceholder onClose={() => setAddOpen(false)} />}
+      {/* "key" makes the form start fresh each time it opens */}
+      {addOpen && <QuickAddSheet key={editing?.id ?? 'new'} editing={editing} onClose={() => setAddOpen(false)} />}
     </div>
+    </QuickAddContext.Provider>
   )
 }
 
