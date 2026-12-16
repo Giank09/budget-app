@@ -1,0 +1,25 @@
+/* Tailwind gives us ready-made style classes like "rounded-2xl" or "text-lg". */
+@import "tailwindcss";
+
+/* Dark mode turns on when the <html> tag has the "dark" class (we set it in lib/theme.ts). */
+@custom-variant dark (&:where(.dark, .dark *));
+
+html, body, #root {
+  height: 100%;
+}
+
+body {
+  @apply bg-slate-100 text-slate-900 antialiased dark:bg-slate-950 dark:text-slate-100;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  /* Stop iOS from zooming text on rotate and from highlighting taps in grey */
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Extra space so content isn't hidden behind the iPhone home bar */
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.pt-safe {
+  padding-top: env(safe-area-inset-top);
+}

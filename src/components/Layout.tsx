@@ -1,0 +1,104 @@
+// The frame around every screen:
+// - On phones: a bottom tab bar with a round "+" button in the middle.
+// - On wide screens (iPad landscape, laptops): a left sidebar instead.
+import { useState } from 'react'
+import { NavLink, Outlet } from 'react-router-dom'
+import { BudgetIcon, GoalIcon, HomeIcon, ListIcon, PlusIcon } from './Icons'
+import QuickAddPlaceholder from './QuickAddPlaceholder'
+
+const tabs = [
+  { to: '/', label: 'Home', Icon: HomeIcon },
+  { to: '/budget', label: 'Budget', Icon: BudgetIcon },
+  { to: '/transactions', label: 'Transactions', Icon: ListIcon },
+  { to: '/goals', label: 'Goals', Icon: GoalIcon },
+]
+
+export default function Layout() {
+  const [addOpen, setAddOpen] = useState(false)
+
+  return (
+    <div className="flex h-full">
+      {/* ---------- Sidebar (only on wide screens: "lg:" means 1024px and up) ---------- */}
+      <aside className="hidden w-64 shrink-0 flex-col border-r border-slate-200 bg-white p-5 lg:flex dark:border-slate-800 dark:bg-slate-900">
+        <div className="mb-8 flex items-center gap-2 text-xl font-bold">
+          <span className="grid h-9 w-9 place-items-center rounded-xl bg-indigo-600 text-white">$</span>
+          Our Budget
+        </div>
+        <button
+          onClick={() => setAddOpen(true)}
+          className="mb-6 flex items-center justify-center gap-2 rounded-2xl bg-indigo-600 py-3 font-semibold text-white active:scale-[0.98]"
+        >
+          <PlusIcon className="h-5 w-5" /> Add transaction
+        </button>
+        <nav className="flex flex-col gap-1">
+          {tabs.map(({ to, label, Icon }) => (
+            <NavLink
+              key={to}
+              to={to}
+              end
+              className={({ isActive }) =>
+                `flex items-center gap-3 rounded-2xl px-4 py-3 font-medium ${
+                  isActive
+                    ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300'
+                    : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800'
+                }`
+              }
+            >
+              <Icon className="h-5 w-5" /> {label}
+            </NavLink>
+          ))}
+        </nav>
+      </aside>
+
+      {/* ---------- The current screen ---------- */}
+      <main className="pt-safe flex-1 overflow-y-auto">
+        {/* pb-28 leaves room for the bottom bar on phones */}
+        <div className="mx-auto max-w-3xl px-4 pt-6 pb-28 lg:px-8 lg:pb-10">
+          <Outlet />
+        </div>
+      </main>
+
+      {/* ---------- Bottom tab bar (only on smaller screens) ---------- */}
+      <nav className="pb-safe fixed inset-x-0 bottom-0 border-t border-slate-200 bg-white/90 backdrop-blur lg:hidden dark:border-slate-800 dark:bg-slate-900/90">
+        <div className="mx-auto grid max-w-lg grid-cols-5 items-end">
+          {tabs.slice(0, 2).map((t) => (
+            <TabLink key={t.to} {...t} />
+          ))}
+          {/* The big round "+" in the middle */}
+          <div className="flex justify-center">
+            <button
+              onClick={() => setAddOpen(true)}
+              aria-label="Add transaction"
+              className="-mt-6 grid h-16 w-16 place-items-center rounded-full bg-indigo-600 text-white shadow-lg shadow-indigo-600/30 active:scale-95"
+            >
+              <PlusIcon className="h-8 w-8" />
+            </button>
+          </div>
+          {tabs.slice(2).map((t) => (
+            <TabLink key={t.to} {...t} />
+          ))}
+        </div>
+      </nav>
+
+      {addOpen && <QuickAddPlaceholder onClose={() => setAddOpen(false)} />}
+    </div>
+  )
+}
+
+// One tab in the bottom bar.
+function TabLink({ to, label, Icon }: (typeof tabs)[number]) {
+  return (
+    <NavLink
+      to={to}
+      end
+      className={({ isActive }) =>
+        `flex flex-col items-center gap-1 py-2 text-[11px] font-medium ${
+          isActive ? 'text-indigo-600 dark:text-indigo-400' : 'text-slate-500 dark:text-slate-400'
+        }`
+      }
+    >
+      <Icon />
+      {label}
+    </NavLink>
+  )
+}

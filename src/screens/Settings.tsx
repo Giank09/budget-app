@@ -1,0 +1,98 @@
+// Settings: change names, currency and theme, and see whether storage is protected.
+// Backup and restore buttons arrive in Phase 6.
+import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
+import { BackIcon } from '../components/Icons'
+import { Card, inputClass } from '../components/ui'
+import { db, type Settings as S } from '../db/db'
+import { CURRENCIES } from '../lib/money'
+import { isStoragePersistent, requestPersistentStorage } from '../lib/storage'
+import { useSettings } from '../lib/useSettings'
+
+export default function Settings() {
+  const settings = useSettings()
+  const [persistent, setPersistent] = useState<boolean | null>(null)
+
+  useEffect(() => {
+    isStoragePersistent().then(setPersistent)
+  }, [])
+
+  if (!settings) return null
+
+  // Save one changed field straight to the database.
+  const update = (changes: Partial<S>) => db.settings.update('app', changes)
+
+  async function eraseEverything() {
+    if (!confirm('Erase ALL data on this device and start over? This cannot be undone.')) return
+    await db.delete() // removes the whole database
+    location.reload() // reopening the app recreates it empty
+  }
+
+  return (
+    <>
+      <header className="mb-4 flex items-center gap-2">
+        <Link to="/" aria-label="Back" className="-ml-2 rounded-full p-2 hover:bg-slate-200 dark:hover:bg-slate-800">
+          <BackIcon />
+        </Link>
+        <h1 className="text-2xl font-bold">Settings</h1>
+      </header>
+
+      <div className="space-y-4">
+        <Card className="space-y-4">
+          <h2 className="font-semibold">People</h2>
+          <input className={inputClass} defaultValue={settings.personA} onBlur={(e) => e.target.value.trim() && update({ personA: e.target.value.trim() })} />
+          <input className={inputClass} defaultValue={settings.personB} onBlur={(e) => e.target.value.trim() && update({ personB: e.target.value.trim() })} />
+        </Card>
+
+        <Card className="space-y-4">
+          <h2 className="font-semibold">Currency</h2>
+          <select className={inputClass} value={settings.currency} onChange={(e) => update({ currency: e.target.value })}>
+            {CURRENCIES.map((c) => (
+              <option key={c.code} value={c.code}>{c.label}</option>
+            ))}
+          </select>
+        </Card>
+
+        <Card className="space-y-4">
+          <h2 className="font-semibold">Appearance</h2>
+          <div className="grid grid-cols-3 gap-2 rounded-2xl bg-slate-100 p-1 dark:bg-slate-800">
+            {(['system', 'light', 'dark'] as const).map((t) => (
+              <button
+                key={t}
+                onClick={() => update({ theme: t })}
+                className={`rounded-xl py-2 text-sm font-medium capitalize ${
+                  settings.theme === t ? 'bg-white shadow-sm dark:bg-slate-950' : 'text-slate-500 dark:text-slate-400'
+                }`}
+              >
+                {t === 'system' ? 'Automatic' : t}
+              </button>
+            ))}
+          </div>
+        </Card>
+
+        <Card className="space-y-2">
+          <h2 className="font-semibold">Storage</h2>
+          <p className="text-sm text-slate-500 dark:text-slate-400">
+            {persistent === null
+              ? 'Checking…'
+              : persistent
+                ? '✅ This device has agreed to keep your data permanently.'
+                : '⚠️ The browser has not promised to keep your data yet. Installing the app (Phase 6) and making backups helps.'}
+          </p>
+          {persistent === false && (
+            <button className="text-sm font-semibold text-indigo-600 dark:text-indigo-400" onClick={() => requestPersistentStorage().then(setPersistent)}>
+              Ask again
+            </button>
+          )}
+        </Card>
+
+        <Card className="space-y-2">
+          <h2 className="font-semibold text-red-600">Danger zone</h2>
+          <button onClick={eraseEverything} className="w-full rounded-2xl border border-red-200 py-3 font-semibold text-red-600 dark:border-red-900">
+            Erase all data
+          </button>
+        </Card>
+      </div>
+    </>
+  )
+}
