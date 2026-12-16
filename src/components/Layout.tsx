@@ -57,6 +57,19 @@ export default function Layout() {
               <Icon className="h-5 w-5" /> {label}
             </NavLink>
           ))}
+          {/* Extra link only in the sidebar (on phones it's a card on Home) */}
+          <NavLink
+            to="/settle"
+            className={({ isActive }) =>
+              `flex items-center gap-3 rounded-2xl px-4 py-3 font-medium ${
+                isActive
+                  ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300'
+                  : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800'
+              }`
+            }
+          >
+            <span className="w-5 text-center">🤝</span> Settle up
+          </NavLink>
         </nav>
       </aside>
 

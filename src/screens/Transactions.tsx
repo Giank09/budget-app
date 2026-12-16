@@ -23,6 +23,7 @@ export default function Transactions() {
   const [month, setMonth] = useState(monthOf(todayISO()))
   const [person, setPerson] = useState<'all' | 'A' | 'B'>('all')
   const [categoryId, setCategoryId] = useState<'all' | number>('all')
+  const [whose, setWhose] = useState<'all' | 'A' | 'B' | 'ours'>('all')
 
   const categoryById = useMemo(() => new Map(categories?.map((c) => [c.id!, c])), [categories])
 
@@ -39,6 +40,8 @@ export default function Transactions() {
       if (month !== 'all' && monthOf(t.date) !== month) return false
       if (person !== 'all' && t.paidBy !== person) return false
       if (categoryId !== 'all' && t.categoryId !== categoryId) return false
+      // "ours" includes custom splits, since both people have a part
+      if (whose !== 'all' && (whose === 'ours' ? t.split !== 'ours' && t.split !== 'custom' : t.split !== whose)) return false
       if (q) {
         const cat = categoryById.get(t.categoryId)?.name ?? ''
         const text = `${t.note} ${cat} ${(t.amount / 100).toFixed(2)}`.toLowerCase()
@@ -46,7 +49,7 @@ export default function Transactions() {
       }
       return true
     })
-  }, [transactions, search, month, person, categoryId, categoryById])
+  }, [transactions, search, month, person, categoryId, whose, categoryById])
 
   // Group by date: [["2026-12-16", [tx, tx]], ["2026-12-15", [tx]]]
   const groups = useMemo(() => {
@@ -82,6 +85,12 @@ export default function Transactions() {
           <option value="all">Anyone paid</option>
           <option value="A">{settings.personA} paid</option>
           <option value="B">{settings.personB} paid</option>
+        </select>
+        <select className={selectClass} value={whose} onChange={(e) => setWhose(e.target.value as 'all' | 'A' | 'B' | 'ours')}>
+          <option value="all">Anyone's</option>
+          <option value="A">{settings.personA}'s only</option>
+          <option value="B">{settings.personB}'s only</option>
+          <option value="ours">Ours (shared)</option>
         </select>
         <select className={selectClass} value={categoryId} onChange={(e) => setCategoryId(e.target.value === 'all' ? 'all' : Number(e.target.value))}>
           <option value="all">All categories</option>

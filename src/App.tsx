@@ -12,6 +12,7 @@ import CategoryDetail from './screens/CategoryDetail'
 import Goals from './screens/Goals'
 import Home from './screens/Home'
 import Settings from './screens/Settings'
+import SettleUp from './screens/SettleUp'
 import Setup from './screens/Setup'
 import Transactions from './screens/Transactions'
 
@@ -43,6 +44,7 @@ export default function App() {
           <Route path="/transactions" element={<Transactions />} />
           <Route path="/goals" element={<Goals />} />
           <Route path="/settings" element={<Settings />} />
+          <Route path="/settle" element={<SettleUp />} />
         </Route>
       </Routes>
     </HashRouter>

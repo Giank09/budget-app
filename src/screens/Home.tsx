@@ -12,6 +12,7 @@ import { monthRange, progressColor, progressHex, useMonthBudget } from '../lib/b
 import { monthLabel, monthOf, todayISO } from '../lib/dates'
 import { formatMoney } from '../lib/money'
 import { useQuickAdd } from '../lib/quickAdd'
+import { useSettleUp } from '../lib/settle'
 import { useSettings } from '../lib/useSettings'
 
 export default function Home() {
@@ -20,13 +21,14 @@ export default function Home() {
   const today = todayISO()
   const month = monthOf(today)
   const data = useMonthBudget(month)
+  const settle = useSettleUp()
   // The 5 newest transactions (any month), newest date first.
   const recent = useLiveQuery(async () => {
     const list = await db.transactions.orderBy('date').reverse().limit(20).toArray()
     return list.sort((a, b) => b.date.localeCompare(a.date) || b.createdAt - a.createdAt).slice(0, 5)
   })
 
-  if (!settings || !data || !recent) return null
+  if (!settings || !data || !recent || !settle) return null
   const money = (c: number) => formatMoney(c, settings.currency)
   const { totalBudget, totalSpent, totalIncome, expenseCategories, categories } = data
   const left = totalBudget - totalSpent
@@ -66,6 +68,20 @@ export default function Home() {
             <span className="text-xs text-slate-500 dark:text-slate-400">of {money(totalBudget)}</span>
           </Ring>
         </Card>
+
+        {/* Settle up summary: tap to open the Settle up screen */}
+        <Link to="/settle" className="flex items-center gap-3 rounded-3xl bg-white p-5 shadow-sm md:col-span-2 dark:bg-slate-900">
+          <span className="grid h-11 w-11 place-items-center rounded-2xl bg-indigo-50 text-2xl dark:bg-indigo-950">🤝</span>
+          <span className="flex-1">
+            <span className="block font-semibold">Settle up</span>
+            <span className="block text-sm text-slate-500 dark:text-slate-400">
+              {settle.balance === 0
+                ? "You're all square"
+                : `${settle.balance > 0 ? settings.personB : settings.personA} owes ${settle.balance > 0 ? settings.personA : settings.personB} ${money(Math.abs(settle.balance))}`}
+            </span>
+          </span>
+          <span className="text-slate-400">›</span>
+        </Link>
 
         {/* Top categories */}
         <Card>

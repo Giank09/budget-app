@@ -22,7 +22,7 @@ export default function TransactionRow({ tx, category, settings, onEdit, showDat
   const start = useRef<{ x: number; base: number; moved: boolean } | null>(null)
 
   const names = { A: settings.personA, B: settings.personB }
-  const whose = tx.split === 'ours' ? 'Ours' : tx.split === 'custom' ? 'Split' : names[tx.split]
+  const whose = tx.split === 'ours' ? 'Ours' : tx.split === 'custom' ? 'Split' : `${names[tx.split]}'s`
   const sign = tx.kind === 'income' ? '+' : '−'
 
   async function remove() {
