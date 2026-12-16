@@ -101,7 +101,7 @@ export default function RecurringSheet({ bill, onClose }: { bill?: Recurring; on
         </label>
       )}
       <div className="flex gap-2 pb-2">
-        {bill && <button onClick={remove} className="rounded-2xl bg-red-50 px-5 font-semibold text-red-600 dark:bg-red-950">Delete</button>}
+        {bill && <button onClick={remove} className="rounded-2xl bg-red-50 px-5 font-semibold text-red-600 dark:bg-red-950 dark:text-red-400">Delete</button>}
         <button className={primaryButton} disabled={!canSave} onClick={save}>Save</button>
       </div>
     </Sheet>

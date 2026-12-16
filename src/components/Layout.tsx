@@ -37,12 +37,12 @@ export default function Layout() {
       {/* ---------- Sidebar (only on wide screens: "lg:" means 1024px and up) ---------- */}
       <aside className="hidden w-64 shrink-0 flex-col border-r border-slate-200 bg-slate-50 p-5 lg:flex dark:border-slate-800 dark:bg-slate-900">
         <div className="mb-8 flex items-center gap-2.5 font-display text-xl font-bold tracking-tight">
-          <span className="grid h-9 w-9 place-items-center rounded-xl bg-indigo-600 text-lg text-white">$</span>
+          <span className="grid h-9 w-9 place-items-center rounded-xl bg-honey text-lg text-slate-900">$</span>
           Our Budget
         </div>
         <button
           onClick={() => openQuickAdd()}
-          className="mb-6 flex items-center justify-center gap-2 rounded-2xl bg-indigo-600 py-3 font-semibold text-white active:scale-[0.98]"
+          className="mb-6 flex items-center justify-center gap-2 rounded-2xl bg-honey py-3 font-semibold text-slate-900 active:scale-[0.98]"
         >
           <PlusIcon className="h-5 w-5" /> Add transaction
         </button>
@@ -101,7 +101,7 @@ export default function Layout() {
             <button
               onClick={() => openQuickAdd()}
               aria-label="Add transaction"
-              className="-mt-6 grid h-16 w-16 place-items-center rounded-full bg-indigo-600 text-white shadow-lg shadow-indigo-600/30 active:scale-95"
+              className="-mt-6 grid h-16 w-16 place-items-center rounded-full bg-honey text-slate-900 shadow-lg shadow-amber-900/20 ring-4 ring-slate-50 dark:ring-slate-900 active:scale-95"
             >
               <PlusIcon className="h-8 w-8" />
             </button>

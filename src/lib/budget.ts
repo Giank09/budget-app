@@ -13,11 +13,11 @@ export function progressColor(spent: number, budget: number) {
 
 // Same idea, but as a plain color value (for the SVG ring on Home).
 export function progressHex(spent: number, budget: number) {
-  if (budget <= 0) return '#94a3b8'
+  if (budget <= 0) return '#a8998b'
   const ratio = spent / budget
-  if (ratio > 1) return '#ef4444'
-  if (ratio >= 0.8) return '#fbbf24'
-  return '#10b981'
+  if (ratio > 1) return '#f28482'
+  if (ratio >= 0.8) return '#f6bd60'
+  return '#6db38a'
 }
 
 // "2026-12" -> the first and last day as "2026-12-01" and "2026-12-31"

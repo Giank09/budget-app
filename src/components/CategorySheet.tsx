@@ -96,7 +96,7 @@ export default function CategorySheet({ category, kind = 'expense', onClose }: {
 
         <div className="flex gap-2 pb-2">
           {category && (
-            <button onClick={remove} className="rounded-2xl bg-red-50 px-5 font-semibold text-red-600 dark:bg-red-950">Delete</button>
+            <button onClick={remove} className="rounded-2xl bg-red-50 px-5 font-semibold text-red-600 dark:bg-red-950 dark:text-red-400">Delete</button>
           )}
           <button className={primaryButton} disabled={!name.trim()} onClick={save}>Save</button>
         </div>

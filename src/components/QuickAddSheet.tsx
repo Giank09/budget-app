@@ -188,7 +188,7 @@ export default function QuickAddSheet({ editing, onClose }: { editing?: Transact
 
         <div className="mt-3 mb-4 flex gap-2">
           {editing && (
-            <button onClick={remove} className="rounded-2xl bg-red-50 px-5 py-4 font-semibold text-red-600 dark:bg-red-950">
+            <button onClick={remove} className="rounded-2xl bg-red-50 px-5 py-4 font-semibold text-red-600 dark:bg-red-950 dark:text-red-400">
               Delete
             </button>
           )}

@@ -60,7 +60,7 @@ export function GoalSheet({ goal, onClose }: { goal?: Goal; onClose: () => void 
         <input type="date" className={inputClass} value={targetDate} min={todayISO()} onChange={(e) => setTargetDate(e.target.value)} />
       </Field>
       <div className="flex gap-2 pb-2">
-        {goal && <button onClick={remove} className="rounded-2xl bg-red-50 px-5 font-semibold text-red-600 dark:bg-red-950">Delete</button>}
+        {goal && <button onClick={remove} className="rounded-2xl bg-red-50 px-5 font-semibold text-red-600 dark:bg-red-950 dark:text-red-400">Delete</button>}
         <button className={primaryButton} disabled={!canSave} onClick={save}>Save</button>
       </div>
     </Sheet>

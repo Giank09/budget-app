@@ -19,8 +19,8 @@ export default defineConfig({
         name: 'Our Budget',
         short_name: 'Budget',
         description: 'A private budget for two. All data stays on this device.',
-        theme_color: '#7a2b5c',
-        background_color: '#eeefe8',
+        theme_color: '#f7ede2',
+        background_color: '#f7ede2',
         display: 'standalone', // opens like a normal app, without the browser bar
         orientation: 'any',
         start_url: './',

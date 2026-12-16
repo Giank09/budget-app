@@ -63,27 +63,27 @@ export default function Home() {
 
       <div className="grid gap-4 md:grid-cols-2 [&>*]:min-w-0">
         {/* The big number and the ring, on a solid berry "envelope" card */}
-        <div className="relative overflow-hidden rounded-[2rem] bg-indigo-600 p-6 text-white md:col-span-2 md:p-8 dark:bg-indigo-800">
+        <div className="relative overflow-hidden rounded-[2rem] bg-rose p-6 text-slate-900 md:col-span-2 md:p-8 dark:bg-indigo-900 dark:text-white">
           {/* The flap of the envelope: a soft V shape across the top */}
-          <svg aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-24 w-full text-white/[0.06]" viewBox="0 0 100 24" preserveAspectRatio="none">
+          <svg aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-24 w-full text-white/40 dark:text-white/[0.06]" viewBox="0 0 100 24" preserveAspectRatio="none">
             <path d="M0 0 L50 22 L100 0 Z" fill="currentColor" />
           </svg>
           <div className="relative flex flex-col items-center gap-6 md:flex-row md:justify-between">
             <div className="text-center md:text-left">
-              <p className="text-sm font-medium text-indigo-100">{left < 0 ? 'Over budget this month' : 'Left to spend this month'}</p>
-              <p className={`mt-1 font-display text-[3.5rem] leading-none font-bold tracking-tight tabular-nums md:text-7xl ${left < 0 ? 'text-red-200' : ''}`}>
+              <p className="text-sm font-medium text-slate-700 dark:text-indigo-200">{left < 0 ? 'Over budget this month' : 'Left to spend this month'}</p>
+              <p className={`mt-1 font-display text-[3.5rem] leading-none font-bold tracking-tight tabular-nums md:text-7xl ${left < 0 ? 'text-red-600 dark:text-red-400' : ''}`}>
                 {left < 0 && '−'}{money(Math.abs(left))}
               </p>
               {left > 0 && daysLeft > 0 && (
-                <p className="mt-3 text-sm text-indigo-100">
-                  {daysLeft} {daysLeft === 1 ? 'day' : 'days'} left, about <b className="font-semibold text-white">{money(Math.floor(left / daysLeft))}</b> a day
+                <p className="mt-3 text-sm text-slate-700 dark:text-indigo-200">
+                  {daysLeft} {daysLeft === 1 ? 'day' : 'days'} left, about <b className="font-semibold text-slate-900 dark:text-white">{money(Math.floor(left / daysLeft))}</b> a day
                 </p>
               )}
             </div>
-            <Ring value={totalSpent} max={totalBudget} color={progressHex(totalSpent, totalBudget)} size={160} trackClass="stroke-white/15">
-              <span className="text-xs text-indigo-100">Spent</span>
+            <Ring value={totalSpent} max={totalBudget} color={progressHex(totalSpent, totalBudget)} size={160} trackClass="stroke-white/60 dark:stroke-white/15">
+              <span className="text-xs text-slate-700 dark:text-indigo-200">Spent</span>
               <span className="font-display text-xl font-bold tabular-nums">{money(totalSpent)}</span>
-              <span className="text-xs text-indigo-100">of {money(totalBudget)}</span>
+              <span className="text-xs text-slate-700 dark:text-indigo-200">of {money(totalBudget)}</span>
             </Ring>
           </div>
         </div>

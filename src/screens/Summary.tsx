@@ -52,7 +52,7 @@ export default function Summary() {
           <div>
             <p className="text-sm text-slate-500 dark:text-slate-400">vs. {monthLabel(shiftMonth(month, -1)).split(' ')[0]}</p>
             <p className="font-display text-2xl font-bold tabular-nums">{money(lastTotal)}</p>
-            <p className={`text-sm font-semibold ${diff > 0 ? 'text-red-500' : 'text-emerald-600 dark:text-emerald-400'}`}>
+            <p className={`text-sm font-semibold ${diff > 0 ? 'text-red-600 dark:text-red-400' : 'text-emerald-600 dark:text-emerald-400'}`}>
               {lastTotal === 0 ? '' : diff === 0 ? 'Same as last month' : `${diff > 0 ? '▲' : '▼'} ${money(Math.abs(diff))} ${diff > 0 ? 'more' : 'less'}`}
             </p>
           </div>
@@ -106,7 +106,7 @@ export default function Summary() {
                         <span className="block text-xs font-normal text-slate-500 dark:text-slate-400">{Math.round((c.spent / total) * 100)}% of spending</span>
                       </span>
                       <span className="text-right font-semibold tabular-nums">{money(c.spent)}</span>
-                      <span className={`w-20 shrink-0 text-right text-xs tabular-nums ${last > 0 && change > 0 ? 'text-red-500' : last > 0 && change < 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-400'}`}>
+                      <span className={`w-20 shrink-0 text-right text-xs tabular-nums ${last > 0 && change > 0 ? 'text-red-600 dark:text-red-400' : last > 0 && change < 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-400'}`}>
                         {last === 0 ? 'new' : change === 0 ? 'same' : `${change > 0 ? '▲' : '▼'} ${money(Math.abs(change))}`}
                       </span>
                     </li>
