@@ -15,6 +15,12 @@ const tabs = [
   { to: '/goals', label: 'Goals', Icon: GoalIcon },
 ]
 
+const extraLinks = [
+  { to: '/settle', label: 'Settle up', emoji: '🤝' },
+  { to: '/summary', label: 'Monthly summary', emoji: '📊' },
+  { to: '/settings', label: 'Settings', emoji: '⚙️' },
+]
+
 export default function Layout() {
   // Is the quick-add sheet open? "editing" holds the transaction being edited, if any.
   const [addOpen, setAddOpen] = useState(false)
@@ -57,19 +63,22 @@ export default function Layout() {
               <Icon className="h-5 w-5" /> {label}
             </NavLink>
           ))}
-          {/* Extra link only in the sidebar (on phones it's a card on Home) */}
-          <NavLink
-            to="/settle"
-            className={({ isActive }) =>
-              `flex items-center gap-3 rounded-2xl px-4 py-3 font-medium ${
-                isActive
-                  ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300'
-                  : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800'
-              }`
-            }
-          >
-            <span className="w-5 text-center">🤝</span> Settle up
-          </NavLink>
+          {/* Extra links only in the sidebar (on phones they're cards on Home) */}
+          {extraLinks.map(({ to, label, emoji }) => (
+            <NavLink
+              key={to}
+              to={to}
+              className={({ isActive }) =>
+                `flex items-center gap-3 rounded-2xl px-4 py-3 font-medium ${
+                  isActive
+                    ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300'
+                    : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800'
+                }`
+              }
+            >
+              <span className="w-5 text-center">{emoji}</span> {label}
+            </NavLink>
+          ))}
         </nav>
       </aside>
 

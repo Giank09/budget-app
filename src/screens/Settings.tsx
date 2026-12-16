@@ -75,6 +75,15 @@ export default function Settings() {
           </div>
         </Card>
 
+        <Link to="/recurring" className="flex items-center gap-3 rounded-3xl bg-white p-5 shadow-sm dark:bg-slate-900">
+          <span className="text-2xl">🔁</span>
+          <span className="flex-1">
+            <span className="block font-semibold">Recurring bills</span>
+            <span className="block text-sm text-slate-500 dark:text-slate-400">Rent, phone, subscriptions that add themselves each month</span>
+          </span>
+          <span className="text-slate-400">›</span>
+        </Link>
+
         <Card className="space-y-2">
           <h2 className="font-semibold">Income categories</h2>
           <p className="text-sm text-slate-500 dark:text-slate-400">Expense categories and their budgets are on the Budget tab.</p>

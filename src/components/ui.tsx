@@ -92,3 +92,60 @@ export function MonthSwitcher({ month, label, onChange }: { month: string; label
     </div>
   )
 }
+
+// A row of buttons where exactly one is selected (like an iPhone toggle).
+// "full" stretches it across the whole width with equal-size buttons.
+export function Segmented<T extends string>({ value, onChange, options, full }: {
+  value: T
+  onChange: (v: T) => void
+  options: { value: T; label: string }[]
+  full?: boolean
+}) {
+  return (
+    <div
+      className={`gap-1 rounded-2xl bg-slate-100 p-1 dark:bg-slate-800 ${full ? 'grid' : 'flex'}`}
+      style={full ? { gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` } : undefined}
+    >
+      {options.map((o) => (
+        <button
+          key={o.value}
+          onClick={() => onChange(o.value)}
+          className={`truncate rounded-xl px-2 py-1.5 text-sm font-medium whitespace-nowrap ${
+            value === o.value ? 'bg-white shadow-sm dark:bg-slate-950' : 'text-slate-500 dark:text-slate-400'
+          }`}
+        >
+          {o.label}
+        </button>
+      ))}
+    </div>
+  )
+}
+
+// A pop-up panel: slides up from the bottom on phones, centered on wide screens.
+// Clicking the dark background closes it.
+export function Sheet({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
+  return (
+    <div className="animate-fade-in fixed inset-0 z-50 flex items-end justify-center bg-black/40 lg:items-center" onClick={onClose}>
+      <div
+        className="animate-slide-up pb-safe max-h-[95%] w-full max-w-lg space-y-4 overflow-y-auto rounded-t-3xl bg-white p-5 lg:rounded-3xl dark:bg-slate-900"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="flex items-center justify-between">
+          <h2 className="text-xl font-bold">{title}</h2>
+          <button onClick={onClose} className="text-sm font-medium text-slate-500">Cancel</button>
+        </div>
+        {children}
+      </div>
+    </div>
+  )
+}
+
+// A label above a form control.
+export function Field({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <label className="block">
+      <span className="mb-1 block text-sm font-medium">{label}</span>
+      {children}
+    </label>
+  )
+}

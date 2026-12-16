@@ -70,7 +70,7 @@ export default function Home() {
         </Card>
 
         {/* Settle up summary: tap to open the Settle up screen */}
-        <Link to="/settle" className="flex items-center gap-3 rounded-3xl bg-white p-5 shadow-sm md:col-span-2 dark:bg-slate-900">
+        <Link to="/settle" className="flex items-center gap-3 rounded-3xl bg-white p-5 shadow-sm dark:bg-slate-900">
           <span className="grid h-11 w-11 place-items-center rounded-2xl bg-indigo-50 text-2xl dark:bg-indigo-950">🤝</span>
           <span className="flex-1">
             <span className="block font-semibold">Settle up</span>
@@ -79,6 +79,16 @@ export default function Home() {
                 ? "You're all square"
                 : `${settle.balance > 0 ? settings.personB : settings.personA} owes ${settle.balance > 0 ? settings.personA : settings.personB} ${money(Math.abs(settle.balance))}`}
             </span>
+          </span>
+          <span className="text-slate-400">›</span>
+        </Link>
+
+        {/* Link to the monthly summary chart */}
+        <Link to="/summary" className="flex items-center gap-3 rounded-3xl bg-white p-5 shadow-sm dark:bg-slate-900">
+          <span className="grid h-11 w-11 place-items-center rounded-2xl bg-indigo-50 text-2xl dark:bg-indigo-950">📊</span>
+          <span className="flex-1">
+            <span className="block font-semibold">Monthly summary</span>
+            <span className="block text-sm text-slate-500 dark:text-slate-400">Spending by category vs. last month</span>
           </span>
           <span className="text-slate-400">›</span>
         </Link>

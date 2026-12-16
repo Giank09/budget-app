@@ -8,6 +8,7 @@ import { todayISO } from '../lib/dates'
 import { currencySymbol, formatMoney, toCents } from '../lib/money'
 import { deleteTransaction, saveTransaction } from '../lib/transactions'
 import { useSettings } from '../lib/useSettings'
+import { Segmented } from './ui'
 
 const KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '.', '0', '⌫']
 
@@ -211,34 +212,6 @@ function Row({ label, children }: { label: string; children: React.ReactNode }) 
     <div className="mb-3 flex items-center justify-between gap-3">
       <span className="shrink-0 text-sm text-slate-500 dark:text-slate-400">{label}</span>
       {children}
-    </div>
-  )
-}
-
-// A row of buttons where exactly one is selected (like an iPhone toggle).
-// "full" stretches it across the whole width with equal-size buttons.
-function Segmented<T extends string>({ value, onChange, options, full }: {
-  value: T
-  onChange: (v: T) => void
-  options: { value: T; label: string }[]
-  full?: boolean
-}) {
-  return (
-    <div
-      className={`gap-1 rounded-2xl bg-slate-100 p-1 dark:bg-slate-800 ${full ? 'grid' : 'flex'}`}
-      style={full ? { gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` } : undefined}
-    >
-      {options.map((o) => (
-        <button
-          key={o.value}
-          onClick={() => onChange(o.value)}
-          className={`truncate rounded-xl px-2 py-1.5 text-sm font-medium whitespace-nowrap ${
-            value === o.value ? 'bg-white shadow-sm dark:bg-slate-950' : 'text-slate-500 dark:text-slate-400'
-          }`}
-        >
-          {o.label}
-        </button>
-      ))}
     </div>
   )
 }
