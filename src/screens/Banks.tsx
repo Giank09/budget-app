@@ -86,7 +86,7 @@ export default function Banks() {
     <>
       <header className="mb-4 flex items-center gap-2">
         <Link to="/settings" aria-label="Back" className="-ml-2 rounded-full p-2 hover:bg-slate-200 dark:hover:bg-slate-800"><BackIcon /></Link>
-        <h1 className="text-2xl font-bold">Linked banks</h1>
+        <h1 className="text-[1.9rem] leading-tight font-bold">Linked banks</h1>
       </header>
       <p className="mb-4 text-sm text-slate-500 dark:text-slate-400">
         Linked banks add your transactions automatically when you open the app. They pass through Plaid and your own small server on the way here, and are saved on this device only.
