@@ -85,6 +85,7 @@ export default function TransactionRow({ tx, category, settings, onEdit, showDat
             {showDate ? `${friendlyDate(tx.date)} · ` : ''}
             {tx.note ? `${category?.name} · ` : ''}
             {names[tx.paidBy]} {tx.kind === 'income' ? 'received' : 'paid'} · {whose}
+            {tx.bankTxnId ? ' · 🏦' : ''}
           </div>
         </div>
         <span className={`shrink-0 font-semibold tabular-nums ${tx.kind === 'income' ? 'text-emerald-600 dark:text-emerald-400' : ''}`}>

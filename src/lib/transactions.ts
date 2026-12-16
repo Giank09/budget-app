@@ -47,7 +47,10 @@ export async function saveTransaction(input: TransactionInput) {
     shareB,
   }
   if (input.id) {
+    const before = await db.transactions.get(input.id)
     await db.transactions.update(input.id, data)
+    // A bank transaction moved to another category: remember it for next time ("Starbucks is always Eating Out").
+    if (before?.bankMerchant && before.categoryId !== input.categoryId) await rememberCategory(before.bankMerchant, input.categoryId)
   } else {
     await db.transactions.add({ ...data, createdAt: Date.now() } as Transaction)
   }
@@ -58,4 +61,17 @@ export async function saveTransaction(input: TransactionInput) {
 
 export function deleteTransaction(id: number) {
   return db.transactions.delete(id)
+}
+
+// Bank merchant names are compared in lowercase with single spaces.
+export function merchantKey(name: string) {
+  return name.toLowerCase().replace(/\s+/g, ' ').trim()
+}
+
+// Saves (or changes) the category remembered for a bank merchant.
+export async function rememberCategory(merchant: string, categoryId: number) {
+  const key = merchantKey(merchant)
+  const existing = await db.merchantRules.where('key').equals(key).first()
+  if (existing) await db.merchantRules.update(existing.id!, { categoryId })
+  else await db.merchantRules.add({ key, categoryId })
 }

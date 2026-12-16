@@ -1,0 +1,9 @@
+// Settings for deploying the bank-link server with Cloudflare's "wrangler" tool or Git integration.
+// You don't need this file if you paste worker.js into the Cloudflare dashboard (see SETUP.md).
+// Secrets (Plaid keys, passphrase, TOKEN_KEY) are NOT here: they're added in the Cloudflare dashboard.
+{
+  "name": "budget-bank",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-01",
+  "keep_vars": true // don't erase settings added in the dashboard when deploying
+}
