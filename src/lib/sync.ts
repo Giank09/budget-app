@@ -136,6 +136,7 @@ const LINKS: Partial<Record<SyncedTable, Record<string, SyncedTable>>> = {
   merchantRules: { categoryId: 'categories' },
   groceryLists: { transactionId: 'transactions' },
   groceryItems: { listId: 'groceryLists' },
+  incomes: { categoryId: 'categories' },
 }
 // Fields that belong to this phone only.
 const LOCAL_ONLY = new Set(['id', 'uid', 'updatedAt', 'dirty'])
@@ -211,7 +212,7 @@ async function matchPeople(changes: Change[]) {
   if (n(local.personA) === n(local.personB)) return
   if (n(local.personA) !== n(remote.personB) || n(local.personB) !== n(remote.personA)) return
   const other = <T extends string>(p: T) => (p === 'A' ? 'B' : p === 'B' ? 'A' : p) as T
-  await db.transaction('rw', [db.transactions, db.recurring, db.settlements, db.bankItems, db.settings], async () => {
+  await db.transaction('rw', [db.transactions, db.recurring, db.settlements, db.bankItems, db.incomes, db.settings], async () => {
     const swapMoney = (r: { paidBy: Person; split: Split; shareA: number; shareB: number }) => {
       const a = r.shareA
       r.paidBy = other(r.paidBy)
@@ -228,6 +229,9 @@ async function matchPeople(changes: Change[]) {
     await db.bankItems.toCollection().modify((b) => {
       b.owner = other(b.owner)
       b.split = other(b.split)
+    })
+    await db.incomes.toCollection().modify((i) => {
+      i.person = other(i.person)
     })
     await db.settings.update('app', { personA: local.personB, personB: local.personA })
   })
@@ -274,7 +278,7 @@ async function apply(incoming: Change[], joining: boolean) {
           delete v[field + 'Uid']
           const linkedId = linkUid ? byUid[target].get(linkUid)?.id : undefined
           if (linkedId !== undefined) v[field] = linkedId
-          else if (field === 'categoryId') v[field] = fallbackCategory(byUid.categories, v.kind as string, local?.categoryId)
+          else if (field === 'categoryId') v[field] = fallbackCategory(byUid.categories, (t === 'incomes' ? 'income' : v.kind) as string, local?.categoryId)
         }
         let row: Row
         if (t === 'settings') {
