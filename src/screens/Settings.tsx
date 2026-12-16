@@ -94,6 +94,15 @@ export default function Settings() {
           </div>
         </Card>
 
+        <Link to="/banks" className="flex items-center gap-3 rounded-3xl bg-white p-5 shadow-sm dark:bg-slate-900">
+          <span className="text-2xl">🏦</span>
+          <span className="flex-1">
+            <span className="block font-semibold">Linked banks</span>
+            <span className="block text-sm text-slate-500 dark:text-slate-400">Add transactions from your bank automatically (with Plaid)</span>
+          </span>
+          <span className="text-slate-400">›</span>
+        </Link>
+
         <Link to="/recurring" className="flex items-center gap-3 rounded-3xl bg-white p-5 shadow-sm dark:bg-slate-900">
           <span className="text-2xl">🔁</span>
           <span className="flex-1">

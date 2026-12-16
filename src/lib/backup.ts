@@ -5,7 +5,7 @@
 import { db } from '../db/db'
 import { todayISO } from './dates'
 
-const TABLES = ['settings', 'categories', 'transactions', 'recurring', 'goals', 'settlements'] as const
+const TABLES = ['settings', 'categories', 'transactions', 'recurring', 'goals', 'settlements', 'bankItems', 'merchantRules'] as const
 
 // Gives a file to the user. On iPhone/iPad this opens the Share sheet ("Save to Files",
 // AirDrop, Mail...). On computers it downloads the file.

@@ -5,9 +5,11 @@
 import { useEffect } from 'react'
 import { HashRouter, Route, Routes } from 'react-router-dom'
 import Layout from './components/Layout'
+import { syncAllBanks } from './lib/bank'
 import { runRecurringBills } from './lib/recurring'
 import { applyTheme } from './lib/theme'
 import { useSettings } from './lib/useSettings'
+import Banks from './screens/Banks'
 import Budget from './screens/Budget'
 import CategoryDetail from './screens/CategoryDetail'
 import Goals from './screens/Goals'
@@ -18,6 +20,11 @@ import SettleUp from './screens/SettleUp'
 import Setup from './screens/Setup'
 import Summary from './screens/Summary'
 import Transactions from './screens/Transactions'
+
+// Coming back from a bank's website after linking: open the Linked banks screen to finish.
+if (new URLSearchParams(location.search).has('oauth_state_id') && !location.hash.startsWith('#/banks')) {
+  location.hash = '#/banks'
+}
 
 export default function App() {
   const settings = useSettings()
@@ -37,8 +44,10 @@ export default function App() {
   const ready = !!settings
   useEffect(() => {
     if (!ready) return
-    runRecurringBills()
-    const onVisible = () => document.visibilityState === 'visible' && runRecurringBills()
+    // Recurring bills first, so a bank charge for the same bill is matched instead of added twice.
+    const refresh = () => runRecurringBills().then(() => syncAllBanks())
+    refresh()
+    const onVisible = () => document.visibilityState === 'visible' && refresh()
     document.addEventListener('visibilitychange', onVisible)
     return () => document.removeEventListener('visibilitychange', onVisible)
   }, [ready])
@@ -61,6 +70,7 @@ export default function App() {
           <Route path="/settle" element={<SettleUp />} />
           <Route path="/summary" element={<Summary />} />
           <Route path="/recurring" element={<Recurring />} />
+          <Route path="/banks" element={<Banks />} />
         </Route>
       </Routes>
     </HashRouter>
