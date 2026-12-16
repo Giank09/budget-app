@@ -25,7 +25,7 @@ export default function Recurring() {
     <>
       <header className="mb-4 flex items-center gap-2">
         <Link to="/settings" aria-label="Back" className="-ml-2 rounded-full p-2 hover:bg-slate-200 dark:hover:bg-slate-800"><BackIcon /></Link>
-        <h1 className="text-2xl font-bold">Recurring bills</h1>
+        <h1 className="text-[1.9rem] leading-tight font-bold">Recurring bills</h1>
       </header>
       <p className="mb-4 text-sm text-slate-500 dark:text-slate-400">
         These are added to your transactions automatically each month on their day. Total bills: <b>{formatMoney(monthlyTotal, settings.currency)}</b> a month.

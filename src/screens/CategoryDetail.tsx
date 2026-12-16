@@ -42,7 +42,7 @@ export default function CategoryDetail() {
       <header className="mb-4 flex items-center gap-2">
         <Link to="/budget" aria-label="Back" className="-ml-2 rounded-full p-2 hover:bg-slate-200 dark:hover:bg-slate-800"><BackIcon /></Link>
         <span className="text-2xl">{category.icon}</span>
-        <h1 className="flex-1 truncate text-2xl font-bold">{category.name}</h1>
+        <h1 className="flex-1 truncate text-[1.9rem] leading-tight font-bold">{category.name}</h1>
         <button onClick={() => setEditing(true)} className="rounded-xl bg-white px-3 py-1.5 text-sm font-semibold shadow-sm dark:bg-slate-900">Edit</button>
       </header>
 
@@ -54,7 +54,7 @@ export default function CategoryDetail() {
         <div className="mb-3 flex items-end justify-between">
           <div>
             <p className="text-sm text-slate-500 dark:text-slate-400">Spent this month</p>
-            <p className="text-3xl font-bold tabular-nums">{money(spent)}</p>
+            <p className="font-display text-3xl font-bold tabular-nums">{money(spent)}</p>
           </div>
           <p className="text-sm text-slate-500 dark:text-slate-400">
             {category.budget ? `Budget ${money(category.budget)}` : 'No budget set'}

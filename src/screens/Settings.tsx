@@ -58,7 +58,7 @@ export default function Settings() {
         <Link to="/" aria-label="Back" className="-ml-2 rounded-full p-2 hover:bg-slate-200 dark:hover:bg-slate-800">
           <BackIcon />
         </Link>
-        <h1 className="text-2xl font-bold">Settings</h1>
+        <h1 className="text-[1.9rem] leading-tight font-bold">Settings</h1>
       </header>
 
       <div className="space-y-4">

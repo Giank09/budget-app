@@ -29,7 +29,7 @@ export default function Budget() {
         <div className="mb-3 flex items-end justify-between">
           <div>
             <p className="text-sm text-slate-500 dark:text-slate-400">Spent of {money(totalBudget)}</p>
-            <p className="text-3xl font-bold tabular-nums">{money(totalSpent)}</p>
+            <p className="font-display text-3xl font-bold tabular-nums">{money(totalSpent)}</p>
           </div>
           <p className={`text-right text-sm font-semibold ${left < 0 ? 'text-red-500' : 'text-emerald-600 dark:text-emerald-400'}`}>
             {left < 0 ? `${money(-left)} over` : `${money(left)} left`}

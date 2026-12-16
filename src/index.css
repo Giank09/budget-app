@@ -4,16 +4,86 @@
 /* Dark mode turns on when the <html> tag has the "dark" class (we set it in lib/theme.ts). */
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* ---------- Fonts (saved inside the app so they work offline) ----------
+   Bricolage Grotesque: headings and the big money numbers.
+   Figtree: everything else. Both are free fonts (SIL Open Font License). */
+@font-face {
+  font-family: "Bricolage Grotesque";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 800;
+  src: url("./assets/fonts/bricolage-grotesque.woff2") format("woff2-variations");
+}
+@font-face {
+  font-family: "Figtree";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 300 900;
+  src: url("./assets/fonts/figtree.woff2") format("woff2-variations");
+}
+
+/* ---------- The app's colors ----------
+   Instead of changing every screen, we repaint two of Tailwind's color families:
+   - "slate" (the greys) becomes a soft green-grey "paper and ink" range
+   - "indigo" (the main accent) becomes "mulberry", a deep berry color
+   The green / yellow / red budget colors stay as they were. */
+@theme {
+  --font-sans: "Figtree", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-display: "Bricolage Grotesque", "Figtree", system-ui, sans-serif;
+
+  --color-slate-50: #f7f7f3;
+  --color-slate-100: #eeefe8;
+  --color-slate-200: #dfe0d7;
+  --color-slate-300: #c6c8bd;
+  --color-slate-400: #999b91;
+  --color-slate-500: #6c6e67;
+  --color-slate-600: #52544e;
+  --color-slate-700: #3b3d39;
+  --color-slate-800: #2a2c29;
+  --color-slate-900: #1d1f1d;
+  --color-slate-950: #121412;
+
+  /* Cards get a fine outline instead of a grey shadow */
+  --shadow-sm: 0 0 0 1px rgb(29 31 29 / 0.07), 0 1px 2px rgb(29 31 29 / 0.04);
+
+  --color-indigo-50: #fbf3f8;
+  --color-indigo-100: #f6e4ef;
+  --color-indigo-200: #edc8df;
+  --color-indigo-300: #e0a2c8;
+  --color-indigo-400: #d27eb1;
+  --color-indigo-500: #b04b89;
+  --color-indigo-600: #7a2b5c;
+  --color-indigo-700: #67244e;
+  --color-indigo-800: #561f42;
+  --color-indigo-900: #451a36;
+  --color-indigo-950: #2e1024;
+}
+
 html, body, #root {
   height: 100%;
 }
 
 body {
   @apply bg-slate-100 text-slate-900 antialiased dark:bg-slate-950 dark:text-slate-100;
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-family: var(--font-sans);
   /* Stop iOS from zooming text on rotate and from highlighting taps in grey */
   -webkit-text-size-adjust: 100%;
   -webkit-tap-highlight-color: transparent;
+}
+
+/* Every heading uses the display font, slightly tightened. */
+h1, h2, h3 {
+  font-family: var(--font-display);
+  letter-spacing: -0.01em;
+}
+h1 {
+  letter-spacing: -0.025em;
+}
+
+/* A clear outline when moving around with the keyboard (Tab key) */
+:focus-visible {
+  outline: 2px solid var(--color-indigo-500);
+  outline-offset: 2px;
 }
 
 /* Extra space so content isn't hidden behind the iPhone home bar */
@@ -33,5 +103,13 @@ body {
   from { opacity: 0; }
   to { opacity: 1; }
 }
-.animate-slide-up { animation: slide-up 0.22s ease-out; }
+.animate-slide-up { animation: slide-up 0.24s cubic-bezier(0.2, 0.8, 0.2, 1); }
 .animate-fade-in { animation: fade-in 0.18s ease-out; }
+
+/* People who turned on "Reduce motion" on their device get no sliding. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

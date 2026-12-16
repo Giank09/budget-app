@@ -113,7 +113,7 @@ export default function QuickAddSheet({ editing, onClose }: { editing?: Transact
         </div>
 
         {/* The big amount */}
-        <div className={`my-3 text-center text-5xl font-bold tabular-nums ${amount ? '' : 'text-slate-300 dark:text-slate-600'}`}>
+        <div className={`my-3 text-center font-display text-5xl font-bold tabular-nums ${amount ? '' : 'text-slate-300 dark:text-slate-600'}`}>
           <span className="mr-1 text-3xl align-top">{currencySymbol(settings.currency)}</span>
           {amountText || '0'}
         </div>

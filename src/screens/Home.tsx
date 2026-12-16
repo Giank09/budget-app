@@ -42,7 +42,7 @@ export default function Home() {
       <header className="mb-6 flex items-center justify-between">
         <div>
           <p className="text-sm text-slate-500 dark:text-slate-400">{monthLabel(month)}</p>
-          <h1 className="text-2xl font-bold">
+          <h1 className="text-[1.9rem] leading-tight font-bold">
             {settings.personA} & {settings.personB}
           </h1>
         </div>
@@ -62,27 +62,35 @@ export default function Home() {
       )}
 
       <div className="grid gap-4 md:grid-cols-2 [&>*]:min-w-0">
-        {/* The big number and the ring */}
-        <Card className="flex flex-col items-center md:col-span-2 md:flex-row md:justify-around">
-          <div className="mb-4 text-center md:mb-0 md:text-left">
-            <p className="text-sm font-medium text-slate-500 dark:text-slate-400">{left < 0 ? 'Over budget this month' : 'Left to spend this month'}</p>
-            <p className={`text-5xl font-bold tracking-tight tabular-nums ${left < 0 ? 'text-red-500' : ''}`}>{money(Math.abs(left))}</p>
-            {left > 0 && daysLeft > 0 && (
-              <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-                {daysLeft} {daysLeft === 1 ? 'day' : 'days'} left · about {money(Math.floor(left / daysLeft))} a day
+        {/* The big number and the ring, on a solid berry "envelope" card */}
+        <div className="relative overflow-hidden rounded-[2rem] bg-indigo-600 p-6 text-white md:col-span-2 md:p-8 dark:bg-indigo-800">
+          {/* The flap of the envelope: a soft V shape across the top */}
+          <svg aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-24 w-full text-white/[0.06]" viewBox="0 0 100 24" preserveAspectRatio="none">
+            <path d="M0 0 L50 22 L100 0 Z" fill="currentColor" />
+          </svg>
+          <div className="relative flex flex-col items-center gap-6 md:flex-row md:justify-between">
+            <div className="text-center md:text-left">
+              <p className="text-sm font-medium text-indigo-100">{left < 0 ? 'Over budget this month' : 'Left to spend this month'}</p>
+              <p className={`mt-1 font-display text-[3.5rem] leading-none font-bold tracking-tight tabular-nums md:text-7xl ${left < 0 ? 'text-red-200' : ''}`}>
+                {left < 0 && '−'}{money(Math.abs(left))}
               </p>
-            )}
+              {left > 0 && daysLeft > 0 && (
+                <p className="mt-3 text-sm text-indigo-100">
+                  {daysLeft} {daysLeft === 1 ? 'day' : 'days'} left, about <b className="font-semibold text-white">{money(Math.floor(left / daysLeft))}</b> a day
+                </p>
+              )}
+            </div>
+            <Ring value={totalSpent} max={totalBudget} color={progressHex(totalSpent, totalBudget)} size={160} trackClass="stroke-white/15">
+              <span className="text-xs text-indigo-100">Spent</span>
+              <span className="font-display text-xl font-bold tabular-nums">{money(totalSpent)}</span>
+              <span className="text-xs text-indigo-100">of {money(totalBudget)}</span>
+            </Ring>
           </div>
-          <Ring value={totalSpent} max={totalBudget} color={progressHex(totalSpent, totalBudget)} size={170}>
-            <span className="text-xs text-slate-500 dark:text-slate-400">Spent</span>
-            <span className="text-xl font-bold tabular-nums">{money(totalSpent)}</span>
-            <span className="text-xs text-slate-500 dark:text-slate-400">of {money(totalBudget)}</span>
-          </Ring>
-        </Card>
+        </div>
 
         {/* Settle up summary: tap to open the Settle up screen */}
         <Link to="/settle" className="flex items-center gap-3 rounded-3xl bg-white p-5 shadow-sm dark:bg-slate-900">
-          <span className="grid h-11 w-11 place-items-center rounded-2xl bg-indigo-50 text-2xl dark:bg-indigo-950">🤝</span>
+          <span className="grid h-11 w-11 place-items-center rounded-2xl bg-slate-100 text-2xl dark:bg-slate-800">🤝</span>
           <span className="flex-1">
             <span className="block font-semibold">Settle up</span>
             <span className="block text-sm text-slate-500 dark:text-slate-400">
@@ -96,7 +104,7 @@ export default function Home() {
 
         {/* Link to the monthly summary chart */}
         <Link to="/summary" className="flex items-center gap-3 rounded-3xl bg-white p-5 shadow-sm dark:bg-slate-900">
-          <span className="grid h-11 w-11 place-items-center rounded-2xl bg-indigo-50 text-2xl dark:bg-indigo-950">📊</span>
+          <span className="grid h-11 w-11 place-items-center rounded-2xl bg-slate-100 text-2xl dark:bg-slate-800">📊</span>
           <span className="flex-1">
             <span className="block font-semibold">Monthly summary</span>
             <span className="block text-sm text-slate-500 dark:text-slate-400">Spending by category vs. last month</span>

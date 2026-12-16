@@ -35,9 +35,9 @@ export default function Layout() {
     <QuickAddContext.Provider value={openQuickAdd}>
     <div className="flex h-full">
       {/* ---------- Sidebar (only on wide screens: "lg:" means 1024px and up) ---------- */}
-      <aside className="hidden w-64 shrink-0 flex-col border-r border-slate-200 bg-white p-5 lg:flex dark:border-slate-800 dark:bg-slate-900">
-        <div className="mb-8 flex items-center gap-2 text-xl font-bold">
-          <span className="grid h-9 w-9 place-items-center rounded-xl bg-indigo-600 text-white">$</span>
+      <aside className="hidden w-64 shrink-0 flex-col border-r border-slate-200 bg-slate-50 p-5 lg:flex dark:border-slate-800 dark:bg-slate-900">
+        <div className="mb-8 flex items-center gap-2.5 font-display text-xl font-bold tracking-tight">
+          <span className="grid h-9 w-9 place-items-center rounded-xl bg-indigo-600 text-lg text-white">$</span>
           Our Budget
         </div>
         <button
@@ -55,8 +55,8 @@ export default function Layout() {
               className={({ isActive }) =>
                 `flex items-center gap-3 rounded-2xl px-4 py-3 font-medium ${
                   isActive
-                    ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300'
-                    : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800'
+                    ? 'bg-white text-indigo-700 shadow-sm dark:bg-slate-800 dark:text-indigo-300'
+                    : 'text-slate-600 hover:bg-slate-200/60 dark:text-slate-300 dark:hover:bg-slate-800'
                 }`
               }
             >
@@ -71,8 +71,8 @@ export default function Layout() {
               className={({ isActive }) =>
                 `flex items-center gap-3 rounded-2xl px-4 py-3 font-medium ${
                   isActive
-                    ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300'
-                    : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800'
+                    ? 'bg-white text-indigo-700 shadow-sm dark:bg-slate-800 dark:text-indigo-300'
+                    : 'text-slate-600 hover:bg-slate-200/60 dark:text-slate-300 dark:hover:bg-slate-800'
                 }`
               }
             >
@@ -91,7 +91,7 @@ export default function Layout() {
       </main>
 
       {/* ---------- Bottom tab bar (only on smaller screens) ---------- */}
-      <nav className="pb-safe fixed inset-x-0 bottom-0 border-t border-slate-200 bg-white/90 backdrop-blur lg:hidden dark:border-slate-800 dark:bg-slate-900/90">
+      <nav className="pb-safe fixed inset-x-0 bottom-0 border-t border-slate-200 bg-slate-50/90 backdrop-blur lg:hidden dark:border-slate-800 dark:bg-slate-900/90">
         <div className="mx-auto grid max-w-lg grid-cols-5 items-end">
           {tabs.slice(0, 2).map((t) => (
             <TabLink key={t.to} {...t} />
@@ -127,7 +127,7 @@ function TabLink({ to, label, Icon }: (typeof tabs)[number]) {
       end={to === '/'}
       className={({ isActive }) =>
         `flex flex-col items-center gap-1 py-2 text-[11px] font-medium ${
-          isActive ? 'text-indigo-600 dark:text-indigo-400' : 'text-slate-500 dark:text-slate-400'
+          isActive ? 'font-semibold text-indigo-600 dark:text-indigo-300' : 'text-slate-500 dark:text-slate-400'
         }`
       }
     >
