@@ -11,6 +11,7 @@ import { db } from '../db/db'
 import { monthRange, progressColor, progressHex, useMonthBudget } from '../lib/budget'
 import { monthLabel, monthOf, todayISO } from '../lib/dates'
 import { formatMoney } from '../lib/money'
+import { backupIsDue } from '../lib/backup'
 import { useQuickAdd } from '../lib/quickAdd'
 import { useSettleUp } from '../lib/settle'
 import { useSettings } from '../lib/useSettings'
@@ -49,6 +50,16 @@ export default function Home() {
           <GearIcon className="h-5 w-5" />
         </Link>
       </header>
+
+      {/* Reminder when there hasn't been a backup in 30 days */}
+      {backupIsDue(settings.lastBackupAt, settings.createdAt) && (
+        <Link to="/settings" className="mb-4 flex items-center gap-3 rounded-3xl bg-amber-50 p-4 text-sm text-amber-900 dark:bg-amber-950 dark:text-amber-200">
+          <span className="text-2xl">💾</span>
+          <span className="flex-1">
+            <b>Time for a backup.</b> {settings.lastBackupAt ? "It's been over 30 days since your last one." : "You haven't made one yet."} Tap to open Settings.
+          </span>
+        </Link>
+      )}
 
       <div className="grid gap-4 md:grid-cols-2 [&>*]:min-w-0">
         {/* The big number and the ring */}

@@ -1,12 +1,13 @@
 // Settings: change names, currency and theme, and see whether storage is protected.
 // Backup and restore buttons arrive in Phase 6.
 import { useLiveQuery } from 'dexie-react-hooks'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import CategorySheet from '../components/CategorySheet'
 import { BackIcon } from '../components/Icons'
 import { Card, inputClass } from '../components/ui'
 import { db, type Category, type Settings as S } from '../db/db'
+import { exportBackup, exportCSV, readBackupFile, restoreBackup } from '../lib/backup'
 import { CURRENCIES } from '../lib/money'
 import { isStoragePersistent, requestPersistentStorage } from '../lib/storage'
 import { useSettings } from '../lib/useSettings'
@@ -17,6 +18,8 @@ export default function Settings() {
   // Income categories are managed here (expense categories live on the Budget tab).
   const incomeCategories = useLiveQuery(() => db.categories.where('kind').equals('income').filter((c) => !c.archived).sortBy('order'))
   const [editingCategory, setEditingCategory] = useState<Category | 'new' | null>(null)
+  const fileInput = useRef<HTMLInputElement>(null)
+  const [backupMessage, setBackupMessage] = useState('')
 
   useEffect(() => {
     isStoragePersistent().then(setPersistent)
@@ -26,6 +29,22 @@ export default function Settings() {
 
   // Save one changed field straight to the database.
   const update = (changes: Partial<S>) => db.settings.update('app', changes)
+
+  // Runs after a file is picked with "Import backup".
+  async function onImportFile(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0]
+    e.target.value = '' // lets you pick the same file again later
+    if (!file) return
+    try {
+      const { backup, count } = await readBackupFile(file)
+      const when = backup.exportedAt ? new Date(backup.exportedAt).toLocaleString() : 'an unknown date'
+      if (!confirm(`Restore this backup from ${when} with ${count} transactions?\n\nEverything currently on this device will be REPLACED.`)) return
+      await restoreBackup(backup)
+      setBackupMessage(`✅ Restored ${count} transactions.`)
+    } catch (err) {
+      setBackupMessage(`⚠️ ${(err as Error).message}`)
+    }
+  }
 
   async function eraseEverything() {
     if (!confirm('Erase ALL data on this device and start over? This cannot be undone.')) return
@@ -99,6 +118,30 @@ export default function Settings() {
           </div>
         </Card>
 
+        <Card className="space-y-3">
+          <h2 className="font-semibold">Backup &amp; restore</h2>
+          <p className="text-sm text-slate-500 dark:text-slate-400">
+            Your data only lives on this device. Save a backup now and then (to Files, iCloud Drive, OneDrive or email) so you can restore it if the device is lost or reset.
+          </p>
+          <p className="text-sm">
+            Last backup: <b>{settings.lastBackupAt ? new Date(settings.lastBackupAt).toLocaleDateString(undefined, { dateStyle: 'medium' }) : 'never'}</b>
+          </p>
+          <div className="grid gap-2 sm:grid-cols-3">
+            <button onClick={() => exportBackup().then((ok) => ok && setBackupMessage('✅ Backup saved.'))} className="rounded-2xl bg-indigo-600 py-3 font-semibold text-white">
+              Export backup
+            </button>
+            <button onClick={() => fileInput.current?.click()} className="rounded-2xl bg-slate-100 py-3 font-semibold dark:bg-slate-800">
+              Import backup
+            </button>
+            <button onClick={() => exportCSV()} className="rounded-2xl bg-slate-100 py-3 font-semibold dark:bg-slate-800">
+              Export to CSV
+            </button>
+          </div>
+          {/* Hidden file picker used by "Import backup" */}
+          <input ref={fileInput} type="file" accept=".json,application/json" className="hidden" onChange={onImportFile} />
+          {backupMessage && <p className="text-sm">{backupMessage}</p>}
+        </Card>
+
         <Card className="space-y-2">
           <h2 className="font-semibold">Storage</h2>
           <p className="text-sm text-slate-500 dark:text-slate-400">
@@ -106,7 +149,7 @@ export default function Settings() {
               ? 'Checking…'
               : persistent
                 ? '✅ This device has agreed to keep your data permanently.'
-                : '⚠️ The browser has not promised to keep your data yet. Installing the app (Phase 6) and making backups helps.'}
+                : '⚠️ The browser has not promised to keep your data yet. Installing the app to your Home Screen or desktop, and making backups, helps.'}
           </p>
           {persistent === false && (
             <button className="text-sm font-semibold text-indigo-600 dark:text-indigo-400" onClick={() => requestPersistentStorage().then(setPersistent)}>
