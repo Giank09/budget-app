@@ -14,6 +14,8 @@ import Banks from './screens/Banks'
 import Budget from './screens/Budget'
 import CategoryDetail from './screens/CategoryDetail'
 import Goals from './screens/Goals'
+import Groceries from './screens/Groceries'
+import GroceryListScreen from './screens/GroceryListScreen'
 import Home from './screens/Home'
 import Recurring from './screens/Recurring'
 import Settings from './screens/Settings'
@@ -81,6 +83,8 @@ export default function App() {
           <Route path="/summary" element={<Summary />} />
           <Route path="/recurring" element={<Recurring />} />
           <Route path="/banks" element={<Banks />} />
+          <Route path="/groceries" element={<Groceries />} />
+          <Route path="/groceries/:id" element={<GroceryListScreen />} />
         </Route>
       </Routes>
     </HashRouter>

@@ -134,6 +134,8 @@ const LINKS: Partial<Record<SyncedTable, Record<string, SyncedTable>>> = {
   transactions: { categoryId: 'categories', recurringId: 'recurring', bankItemId: 'bankItems' },
   recurring: { categoryId: 'categories' },
   merchantRules: { categoryId: 'categories' },
+  groceryLists: { transactionId: 'transactions' },
+  groceryItems: { listId: 'groceryLists' },
 }
 // Fields that belong to this phone only.
 const LOCAL_ONLY = new Set(['id', 'uid', 'updatedAt', 'dirty'])

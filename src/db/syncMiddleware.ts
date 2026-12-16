@@ -9,7 +9,7 @@
 import type { DBCore, DBCoreMutateRequest, DBCoreTable, DBCoreTransaction, Middleware, Transaction } from 'dexie'
 
 // The tables that are shared between the two phones.
-export const SYNCED_TABLES = ['settings', 'categories', 'recurring', 'bankItems', 'merchantRules', 'goals', 'settlements', 'transactions'] as const
+export const SYNCED_TABLES = ['settings', 'categories', 'recurring', 'bankItems', 'merchantRules', 'goals', 'settlements', 'transactions', 'groceryLists', 'groceryItems'] as const
 export type SyncedTable = (typeof SYNCED_TABLES)[number]
 const SYNCED = new Set<string>(SYNCED_TABLES)
 

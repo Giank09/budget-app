@@ -10,6 +10,7 @@ import { Card, ProgressBar, Ring } from '../components/ui'
 import { db } from '../db/db'
 import { monthRange, progressColor, progressHex, useMonthBudget } from '../lib/budget'
 import { monthLabel, monthOf, todayISO } from '../lib/dates'
+import { listTotal } from '../lib/groceries'
 import { formatMoney } from '../lib/money'
 import { backupIsDue } from '../lib/backup'
 import { useQuickAdd } from '../lib/quickAdd'
@@ -23,13 +24,19 @@ export default function Home() {
   const month = monthOf(today)
   const data = useMonthBudget(month)
   const settle = useSettleUp()
+  // Open grocery lists, for the Groceries card.
+  const grocery = useLiveQuery(async () => {
+    const open = await db.groceryLists.where('status').equals('open').toArray()
+    const items = await db.groceryItems.where('listId').anyOf(open.map((l) => l.id!)).toArray()
+    return { stores: open.map((l) => l.store), count: items.length, total: listTotal(items) }
+  })
   // The 5 newest transactions (any month), newest date first.
   const recent = useLiveQuery(async () => {
     const list = await db.transactions.orderBy('date').reverse().limit(20).toArray()
     return list.sort((a, b) => b.date.localeCompare(a.date) || b.createdAt - a.createdAt).slice(0, 5)
   })
 
-  if (!settings || !data || !recent || !settle) return null
+  if (!settings || !data || !recent || !settle || !grocery) return null
   const money = (c: number) => formatMoney(c, settings.currency)
   const { totalBudget, totalSpent, totalIncome, expenseCategories, categories } = data
   const left = totalBudget - totalSpent
@@ -87,6 +94,20 @@ export default function Home() {
             </Ring>
           </div>
         </div>
+
+        {/* Grocery lists */}
+        <Link to="/groceries" className="flex items-center gap-3 rounded-3xl bg-white p-5 shadow-sm md:col-span-2 dark:bg-slate-900">
+          <span className="grid h-11 w-11 place-items-center rounded-2xl bg-teal/30 text-2xl">🛒</span>
+          <span className="min-w-0 flex-1">
+            <span className="block font-semibold">Groceries</span>
+            <span className="block truncate text-sm text-slate-500 dark:text-slate-400">
+              {grocery.stores.length === 0
+                ? "Make a list for Aldi or Sam's Club"
+                : `${grocery.stores.join(', ')} · ${grocery.count} ${grocery.count === 1 ? 'item' : 'items'} · ${money(grocery.total)}`}
+            </span>
+          </span>
+          <span className="text-slate-400">›</span>
+        </Link>
 
         {/* Settle up summary: tap to open the Settle up screen */}
         <Link to="/settle" className="flex items-center gap-3 rounded-3xl bg-white p-5 shadow-sm dark:bg-slate-900">
