@@ -7,6 +7,7 @@ import { HashRouter, Route, Routes } from 'react-router-dom'
 import Layout from './components/Layout'
 import { syncAllBanks } from './lib/bank'
 import { runRecurringBills } from './lib/recurring'
+import { startAutoSync, syncNow } from './lib/sync'
 import { applyTheme } from './lib/theme'
 import { useSettings } from './lib/useSettings'
 import Banks from './screens/Banks'
@@ -20,6 +21,9 @@ import SettleUp from './screens/SettleUp'
 import Setup from './screens/Setup'
 import Summary from './screens/Summary'
 import Transactions from './screens/Transactions'
+
+// Keep the two phones in sync in the background (does nothing until sync is turned on).
+startAutoSync()
 
 // Coming back from a bank's website after linking: open the Linked banks screen to finish.
 if (new URLSearchParams(location.search).has('oauth_state_id') && !location.hash.startsWith('#/banks')) {
@@ -44,8 +48,14 @@ export default function App() {
   const ready = !!settings
   useEffect(() => {
     if (!ready) return
-    // Recurring bills first, so a bank charge for the same bill is matched instead of added twice.
-    const refresh = () => runRecurringBills().then(() => syncAllBanks())
+    // Get the other phone's changes first (so neither phone adds the same bill or bank charge again),
+    // then recurring bills, so a bank charge for the same bill is matched instead of added twice,
+    // then send what's new.
+    const refresh = () =>
+      syncNow()
+        .then(() => runRecurringBills())
+        .then(() => syncAllBanks())
+        .then(() => syncNow())
     refresh()
     const onVisible = () => document.visibilityState === 'visible' && refresh()
     document.addEventListener('visibilitychange', onVisible)

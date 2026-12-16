@@ -1,6 +1,7 @@
 // The local database. Everything is saved in the browser's built-in storage
 // (called IndexedDB) on this device only. Dexie is a helper that makes it easy to use.
 import Dexie, { type EntityTable } from 'dexie'
+import { syncMiddleware, upgradeToSync } from './syncMiddleware'
 
 // "A" is the first person entered at setup, "B" is the second.
 export type Person = 'A' | 'B'
@@ -10,10 +11,27 @@ export type Split = 'A' | 'B' | 'ours' | 'custom'
 
 export type Kind = 'expense' | 'income'
 
+// Fields used to keep two phones in sync (see src/lib/sync.ts). They're filled in
+// automatically whenever something is saved; the rest of the app can ignore them.
+export interface Synced {
+  uid?: string // the same on both phones (the "id" numbers can differ between phones)
+  updatedAt?: number // when it was last changed: the newest change wins
+  dirty?: 0 | 1 // 1 = changed on this phone and not sent to the other phone yet
+}
+
+// One record that was deleted, remembered so the other phone deletes it too.
+export interface Tombstone {
+  key: string // "table:uid"
+  table: string
+  uid: string
+  at: number // when it was deleted
+  pushed: 0 | 1 // 1 = the other phone has been told
+}
+
 // All money is stored in CENTS (whole numbers) so totals never get rounding errors.
 // Example: $12.50 is stored as 1250.
 
-export interface Settings {
+export interface Settings extends Synced {
   id: 'app' // there is only ever one settings row
   personA: string
   personB: string
@@ -23,7 +41,7 @@ export interface Settings {
   createdAt: number
 }
 
-export interface Category {
+export interface Category extends Synced {
   id?: number
   name: string
   icon: string // an emoji, e.g. "🛒"
@@ -34,7 +52,7 @@ export interface Category {
   archived: 0 | 1 // hidden categories keep their old transactions
 }
 
-export interface Transaction {
+export interface Transaction extends Synced {
   id?: number
   kind: Kind
   amount: number // cents, always positive
@@ -63,7 +81,7 @@ export interface BankAccount {
   include: boolean // false = transactions from this account are ignored (e.g. a savings account)
 }
 
-export interface BankItem {
+export interface BankItem extends Synced {
   id?: number
   itemId: string // Plaid's id for this bank login
   institution: string // e.g. "Chase"
@@ -80,13 +98,13 @@ export interface BankItem {
 }
 
 // "Starbucks is always Eating Out": remembered when you change a bank transaction's category.
-export interface MerchantRule {
+export interface MerchantRule extends Synced {
   id?: number
   key: string // the merchant name, lowercased
   categoryId: number
 }
 
-export interface Recurring {
+export interface Recurring extends Synced {
   id?: number
   name: string
   kind: Kind
@@ -101,7 +119,7 @@ export interface Recurring {
   lastAddedMonth?: string // "YYYY-MM", so we never add the same bill twice
 }
 
-export interface Goal {
+export interface Goal extends Synced {
   id?: number
   name: string
   icon: string
@@ -111,7 +129,7 @@ export interface Goal {
   createdAt: number
 }
 
-export interface Settlement {
+export interface Settlement extends Synced {
   id?: number
   date: string
   amount: number
@@ -130,7 +148,11 @@ export const db = new Dexie('our-budget') as Dexie & {
   recurring: EntityTable<Recurring, 'id'>
   goals: EntityTable<Goal, 'id'>
   settlements: EntityTable<Settlement, 'id'>
+  tombstones: EntityTable<Tombstone, 'key'>
 }
+
+// Stamps every change with uid/updatedAt so it can be sent to the other phone.
+db.use(syncMiddleware)
 
 db.version(1).stores({
   settings: 'id',
@@ -147,3 +169,20 @@ db.version(2).stores({
   bankItems: '++id, itemId',
   merchantRules: '++id, &key',
 })
+
+// Version 3: syncing between two phones. Every record gets a "uid" that is the same on both
+// phones. Nothing is removed or changed otherwise. Categories, bills and bank links get a uid
+// made from their name, so the same category on both phones becomes one when sync is turned on.
+db.version(3)
+  .stores({
+    settings: 'id, uid',
+    categories: '++id, kind, order, uid',
+    transactions: '++id, date, categoryId, kind, paidBy, recurringId, bankTxnId, uid',
+    recurring: '++id, uid',
+    goals: '++id, uid',
+    settlements: '++id, date, uid',
+    bankItems: '++id, itemId, uid',
+    merchantRules: '++id, &key, uid',
+    tombstones: 'key, pushed',
+  })
+  .upgrade(upgradeToSync)

@@ -3,7 +3,11 @@
 // It runs for free on Cloudflare Workers and sits between the app and Plaid.
 // It exists only because Plaid's secret keys must never be inside the app itself.
 //
-// What it stores: NOTHING. Each bank's Plaid "access token" is locked (encrypted)
+// It also keeps your two phones in sync (see "Syncing two phones" below). For that it stores
+// each phone's changes in a small free Cloudflare database (D1), LOCKED with your passphrase
+// by the app before they leave the phone, so the database only ever holds scrambled text.
+//
+// Bank links: it stores NOTHING. Each bank's Plaid "access token" is locked (encrypted)
 // with TOKEN_KEY and handed back to the app, which keeps the locked copy on the device.
 // The app sends it back with each request; the server unlocks it, talks to Plaid,
 // and forgets it again.
@@ -19,6 +23,9 @@
 //                               Default: https://giank09.github.io,http://localhost:5173
 //   REDIRECT_URI      (text, optional) the app's address, registered in Plaid's dashboard,
 //                               used by banks that send you to their own website to log in.
+//
+// And one "binding" (Cloudflare dashboard > your Worker > Settings > Bindings) for syncing:
+//   DB                (D1 database) any empty D1 database. The server creates its own table.
 
 const DEFAULT_ORIGINS = 'https://giank09.github.io,http://localhost:5173'
 
@@ -30,8 +37,7 @@ export default {
       new Response(JSON.stringify(body), { status, headers: { ...cors, 'Content-Type': 'application/json' } })
 
     if (request.method !== 'POST') return reply({ error: 'Use POST.' }, 405)
-    const missing = ['PLAID_CLIENT_ID', 'PLAID_SECRET', 'APP_PASSPHRASE', 'TOKEN_KEY'].filter((k) => !env[k])
-    if (missing.length) return reply({ error: `The server is missing these settings: ${missing.join(', ')}` }, 500)
+    if (!env.APP_PASSPHRASE) return reply({ error: 'The server is missing this setting: APP_PASSPHRASE' }, 500)
     if (!(await samePassphrase(request.headers.get('X-App-Passphrase') ?? '', env.APP_PASSPHRASE))) {
       return reply({ error: 'Wrong passphrase.', code: 'BAD_PASSPHRASE' }, 401)
     }
@@ -45,11 +51,20 @@ export default {
 
     try {
       const path = new URL(request.url).pathname
+
+      // ----- Syncing two phones -----
+      if (path.startsWith('/sync/')) return reply(await handleSync(env, path, body))
+
+      // Everything below is for bank links and needs the Plaid settings.
+      const missing = ['PLAID_CLIENT_ID', 'PLAID_SECRET', 'TOKEN_KEY'].filter((k) => !env[k])
+      if (missing.length && path !== '/ping') {
+        return reply({ error: `The server is missing these settings: ${missing.join(', ')}` }, 500)
+      }
       const plaidEnv = env.PLAID_ENV === 'production' ? 'production' : 'sandbox'
       const plaid = (endpoint, data) => callPlaid(env, plaidEnv, endpoint, data)
 
       // Checks the passphrase and tells the app which mode the server is in.
-      if (path === '/ping') return reply({ ok: true, env: plaidEnv })
+      if (path === '/ping') return reply({ ok: true, env: plaidEnv, sync: !!env.DB })
 
       // Step 1 of linking (or reconnecting) a bank: a short-lived token that opens Plaid's window.
       if (path === '/link-token') {
@@ -107,10 +122,71 @@ export default {
 
       return reply({ error: 'Unknown address.' }, 404)
     } catch (err) {
+      if (err.code === 'NO_DB') return reply({ error: err.message, code: err.code }, 501)
       if (err instanceof PlaidError) return reply({ error: err.message, code: err.code }, 502)
       return reply({ error: err.message || 'Something went wrong on the server.', code: err.code }, 400)
     }
   },
+}
+
+// ----- Syncing two phones -----
+// The server is a simple mailbox. Each phone posts its changes as locked (encrypted) packets,
+// and asks for every packet newer than the last one it saw. The server can't read the packets;
+// the phones unlock them with the passphrase and work out who changed what.
+
+let tableReady = false
+async function syncDb(env) {
+  if (!env.DB) {
+    throw Object.assign(new Error('Syncing is not set up on the server yet: add a D1 database binding named DB (see SETUP.md).'), { code: 'NO_DB' })
+  }
+  if (!tableReady) {
+    await env.DB.prepare(
+      'CREATE TABLE IF NOT EXISTS sync_log (seq INTEGER PRIMARY KEY AUTOINCREMENT, device TEXT NOT NULL, blob TEXT NOT NULL, created INTEGER NOT NULL)',
+    ).run()
+    tableReady = true
+  }
+  return env.DB
+}
+
+const MAX_PACKET = 1_500_000 // characters; the app sends much smaller packets
+const MAX_REPLY = 2_000_000 // characters per reply; the app asks again for the rest
+
+async function handleSync(env, path, body) {
+  const DB = await syncDb(env)
+
+  // Packets newer than "after". Replies in pages; "more" says there are more to fetch.
+  if (path === '/sync/pull') {
+    const after = Number(body.after) || 0
+    const { results } = await DB.prepare('SELECT seq, device, blob FROM sync_log WHERE seq > ? ORDER BY seq LIMIT 50').bind(after).all()
+    const rows = []
+    let size = 0
+    for (const r of results) {
+      if (rows.length && size + r.blob.length > MAX_REPLY) break
+      rows.push(r)
+      size += r.blob.length
+    }
+    // MIN/MAX on the row number are instant (COUNT would read every row, which counts against the free limit).
+    const stats = await DB.prepare('SELECT MIN(seq) AS first, MAX(seq) AS head FROM sync_log').first()
+    const count = stats.head ? stats.head - stats.first + 1 : 0
+    return { rows, more: rows.length < results.length || results.length === 50, count, head: stats.head ?? 0 }
+  }
+
+  // One packet of changes from a phone.
+  if (path === '/sync/push') {
+    if (typeof body.blob !== 'string' || !body.blob || body.blob.length > MAX_PACKET) throw new Error('The sync packet is missing or too big.')
+    const device = String(body.device || '').slice(0, 64)
+    const res = await DB.prepare('INSERT INTO sync_log (device, blob, created) VALUES (?, ?, ?)').bind(device, body.blob, Date.now()).run()
+    return { seq: res.meta.last_row_id }
+  }
+
+  // Tidy-up: once a phone has posted a full copy of everything, older packets aren't needed.
+  if (path === '/sync/compact') {
+    const upTo = Number(body.upTo) || 0
+    await DB.prepare('DELETE FROM sync_log WHERE seq <= ?').bind(upTo).run()
+    return { ok: true }
+  }
+
+  throw new Error('Unknown address.')
 }
 
 // Only the fields the app uses, so responses stay small.

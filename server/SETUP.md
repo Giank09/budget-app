@@ -78,6 +78,40 @@ Send me the address from step B1.7 (just the address, not the passphrase). I'll 
 - When a bank stops working, tap **Reconnect** on it. Reconnecting reuses the same slot.
 - To get the same bank on a second device (e.g. your iPad), don't link it again: export a backup on the first device and import it on the second.
 
+## Part D: syncing your two phones (about 10 minutes)
+
+This lets both phones share one budget. The server stores each phone's changes in a free
+Cloudflare database, locked with your passphrase before they leave the phone.
+
+### D1. Create the database
+
+1. In the Cloudflare dashboard, open **Storage & Databases → D1 SQL database** (or search "D1" at the top).
+2. Click **Create Database**. Name it `budget-sync`. Leave the location as it is. Click **Create**.
+
+### D2. Connect it to your server
+
+1. Open **Workers & Pages** and click your `budget-bank` Worker.
+2. Open the **Bindings** tab and click **Add binding**.
+3. Choose **D1 database**, then **Add binding**.
+4. **Variable name**: `DB` (capital letters, exactly). **D1 database**: `budget-sync`. Click **Add binding**.
+
+### D3. Update the server code
+
+1. Still on the `budget-bank` Worker, click **Edit code**.
+2. Delete everything in the editor. Open [`server/worker.js`](./worker.js) on GitHub, click **Copy raw file**, and paste it in.
+3. Click **Deploy**.
+
+### D4. Turn sync on
+
+1. **First phone** (the one with the most data): open the app → **Settings → Sync both phones**, type the
+   passphrase (the same `APP_PASSPHRASE`), tap **Turn on sync**.
+2. **Second phone**: same thing. If the second phone has never been set up, tap
+   **"Already using the app on your partner's phone? Join it"** on the welcome screen instead.
+
+Nothing is deleted when a phone turns sync on: its data is merged with what's already shared.
+Categories with the same name become one. If both phones had typed the same expense by hand
+before syncing, you'll see it twice: just delete one.
+
 ## Troubleshooting
 
 | What you see | What to do |
@@ -86,5 +120,7 @@ Send me the address from step B1.7 (just the address, not the passphrase). I'll 
 | "The server is missing these settings: …" | Add the named setting in Cloudflare (Part B2), then deploy. |
 | "Couldn't reach your server" | Check the server address, and that you're online. |
 | "…can't be unlocked by this server. Was TOKEN_KEY changed?" | `TOKEN_KEY` was changed or the bank was linked on a different server. Put the old `TOKEN_KEY` back, or remove and re-link the bank. |
+| "Syncing is not set up on the server yet" | Do Part D1 and D2. The binding's name must be exactly `DB`. |
+| "Your server needs its update for syncing" | Do Part D3. |
 | A bank shows "needs you to log in again" | Tap **Reconnect**. Most US banks ask for this once a year. |
 | Plaid's window doesn't open in the installed iPhone app | Do Part C step 3. Or link in Safari, then move it into the app with a backup file. |
