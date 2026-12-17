@@ -12,6 +12,7 @@ import { applyTheme } from './lib/theme'
 import { useSettings } from './lib/useSettings'
 import Banks from './screens/Banks'
 import Budget from './screens/Budget'
+import Debts from './screens/Debts'
 import CategoryDetail from './screens/CategoryDetail'
 import Goals from './screens/Goals'
 import Groceries from './screens/Groceries'
@@ -22,8 +23,10 @@ import Recurring from './screens/Recurring'
 import Settings from './screens/Settings'
 import SettleUp from './screens/SettleUp'
 import Setup from './screens/Setup'
+import Subscriptions from './screens/Subscriptions'
 import Summary from './screens/Summary'
 import Transactions from './screens/Transactions'
+import Trends from './screens/Trends'
 
 // Keep the two phones in sync in the background (does nothing until sync is turned on).
 startAutoSync()
@@ -83,6 +86,9 @@ export default function App() {
           <Route path="/settle" element={<SettleUp />} />
           <Route path="/summary" element={<Summary />} />
           <Route path="/recurring" element={<Recurring />} />
+          <Route path="/trends" element={<Trends />} />
+          <Route path="/debts" element={<Debts />} />
+          <Route path="/subscriptions" element={<Subscriptions />} />
           <Route path="/banks" element={<Banks />} />
           <Route path="/income" element={<Income />} />
           <Route path="/groceries" element={<Groceries />} />

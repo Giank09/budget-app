@@ -20,6 +20,10 @@ const extraLinks = [
   { to: '/groceries', label: 'Groceries', emoji: '🛒' },
   { to: '/settle', label: 'Settle up', emoji: '🤝' },
   { to: '/summary', label: 'Monthly summary', emoji: '📊' },
+  { to: '/trends', label: 'Spending trends', emoji: '📈' },
+  { to: '/debts', label: 'Debt payoff', emoji: '💳' },
+  { to: '/subscriptions', label: 'Subscriptions', emoji: '🔁' },
+  { to: '/recurring', label: 'Recurring bills', emoji: '🧾' },
   { to: '/settings', label: 'Settings', emoji: '⚙️' },
 ]
 
