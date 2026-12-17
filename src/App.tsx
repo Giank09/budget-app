@@ -17,6 +17,7 @@ import Goals from './screens/Goals'
 import Groceries from './screens/Groceries'
 import GroceryListScreen from './screens/GroceryListScreen'
 import Home from './screens/Home'
+import Income from './screens/Income'
 import Recurring from './screens/Recurring'
 import Settings from './screens/Settings'
 import SettleUp from './screens/SettleUp'
@@ -83,6 +84,7 @@ export default function App() {
           <Route path="/summary" element={<Summary />} />
           <Route path="/recurring" element={<Recurring />} />
           <Route path="/banks" element={<Banks />} />
+          <Route path="/income" element={<Income />} />
           <Route path="/groceries" element={<Groceries />} />
           <Route path="/groceries/:id" element={<GroceryListScreen />} />
         </Route>

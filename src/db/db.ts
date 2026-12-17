@@ -161,6 +161,21 @@ export interface GroceryItem extends Synced {
   createdAt: number
 }
 
+// One source of money coming in each month (a paycheck, a side job...), for the Income screen.
+// "amount" is what ONE payment is; "every" says how often it comes, so the app can work out
+// the monthly total (e.g. $1,000 every 2 weeks is about $2,166.67 a month).
+export type PayEvery = 'month' | 'twice' | '2weeks' | 'week'
+export interface Income extends Synced {
+  id?: number
+  name: string // e.g. "Paycheck", "Tutoring"
+  person: 'A' | 'B' | 'ours' // whose income it is ("ours" = shared, like rent from a roommate)
+  amount: number // cents for one payment
+  every: PayEvery
+  categoryId: number // the income category used when you tap "Got paid" (e.g. Salary)
+  order: number
+  createdAt: number
+}
+
 // The database itself. The strings list which fields we can search/sort by quickly.
 export const db = new Dexie('our-budget') as Dexie & {
   bankItems: EntityTable<BankItem, 'id'>
@@ -173,6 +188,7 @@ export const db = new Dexie('our-budget') as Dexie & {
   settlements: EntityTable<Settlement, 'id'>
   groceryLists: EntityTable<GroceryList, 'id'>
   groceryItems: EntityTable<GroceryItem, 'id'>
+  incomes: EntityTable<Income, 'id'>
   tombstones: EntityTable<Tombstone, 'key'>
 }
 
@@ -216,4 +232,9 @@ db.version(3)
 db.version(4).stores({
   groceryLists: '++id, status, uid',
   groceryItems: '++id, listId, uid',
+})
+
+// Version 5: monthly income. One new table; nothing else changes.
+db.version(5).stores({
+  incomes: '++id, order, uid',
 })

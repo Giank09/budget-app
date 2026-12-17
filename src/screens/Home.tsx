@@ -11,6 +11,7 @@ import { db } from '../db/db'
 import { monthRange, progressColor, progressHex, useMonthBudget } from '../lib/budget'
 import { monthLabel, monthOf, todayISO } from '../lib/dates'
 import { listTotal } from '../lib/groceries'
+import { useIncomePlan } from '../lib/income'
 import { formatMoney } from '../lib/money'
 import { backupIsDue } from '../lib/backup'
 import { useQuickAdd } from '../lib/quickAdd'
@@ -24,6 +25,7 @@ export default function Home() {
   const month = monthOf(today)
   const data = useMonthBudget(month)
   const settle = useSettleUp()
+  const income = useIncomePlan(month)
   // Open grocery lists, for the Groceries card.
   const grocery = useLiveQuery(async () => {
     const open = await db.groceryLists.where('status').equals('open').toArray()
@@ -36,7 +38,7 @@ export default function Home() {
     return list.sort((a, b) => b.date.localeCompare(a.date) || b.createdAt - a.createdAt).slice(0, 5)
   })
 
-  if (!settings || !data || !recent || !settle || !grocery) return null
+  if (!settings || !data || !recent || !settle || !grocery || !income) return null
   const money = (c: number) => formatMoney(c, settings.currency)
   const { totalBudget, totalSpent, totalIncome, expenseCategories, categories } = data
   const left = totalBudget - totalSpent
@@ -94,6 +96,22 @@ export default function Home() {
             </Ring>
           </div>
         </div>
+
+        {/* Monthly income */}
+        <Link to="/income" className="flex items-center gap-3 rounded-3xl bg-white p-5 shadow-sm md:col-span-2 dark:bg-slate-900">
+          <span className="grid h-11 w-11 place-items-center rounded-2xl bg-emerald-100 text-2xl dark:bg-emerald-950">💵</span>
+          <span className="min-w-0 flex-1">
+            <span className="block font-semibold">Monthly income</span>
+            <span className="block text-sm text-slate-500 dark:text-slate-400">
+              {income.totalExpected === 0
+                ? `Add what ${settings.personA} and ${settings.personB} earn each month`
+                : income.totalExpected >= totalBudget
+                  ? `${money(income.totalExpected)} a month · ${money(income.totalExpected - totalBudget)} not budgeted yet`
+                  : `${money(income.totalExpected)} a month · budgets are ${money(totalBudget - income.totalExpected)} over`}
+            </span>
+          </span>
+          <span className="text-slate-400">›</span>
+        </Link>
 
         {/* Grocery lists */}
         <Link to="/groceries" className="flex items-center gap-3 rounded-3xl bg-white p-5 shadow-sm md:col-span-2 dark:bg-slate-900">

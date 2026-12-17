@@ -16,6 +16,7 @@ const tabs = [
 ]
 
 const extraLinks = [
+  { to: '/income', label: 'Income', emoji: '💵' },
   { to: '/groceries', label: 'Groceries', emoji: '🛒' },
   { to: '/settle', label: 'Settle up', emoji: '🤝' },
   { to: '/summary', label: 'Monthly summary', emoji: '📊' },
