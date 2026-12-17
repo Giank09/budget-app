@@ -10,17 +10,21 @@ import { computeShares } from '../lib/transactions'
 import { useSettings } from '../lib/useSettings'
 import { Field, inputClass, primaryButton, Segmented, Sheet } from './ui'
 
-export default function RecurringSheet({ bill, onClose }: { bill?: Recurring; onClose: () => void }) {
+// "preset" fills in a new bill (used by the Subscription finder's "Make it a bill").
+export type RecurringPreset = Partial<Pick<Recurring, 'name' | 'amount' | 'categoryId' | 'paidBy' | 'split' | 'shareA' | 'dayOfMonth'>>
+
+export default function RecurringSheet({ bill, preset, onClose, onSaved }: { bill?: Recurring; preset?: RecurringPreset; onClose: () => void; onSaved?: () => void }) {
   const settings = useSettings()
   const categories = useLiveQuery(() => db.categories.orderBy('order').filter((c) => !c.archived).toArray())
-  const [name, setName] = useState(bill?.name ?? '')
+  const start = bill ?? preset
+  const [name, setName] = useState(start?.name ?? '')
   const [kind, setKind] = useState<Kind>(bill?.kind ?? 'expense')
-  const [amountText, setAmountText] = useState(bill ? String(bill.amount / 100) : '')
-  const [categoryId, setCategoryId] = useState<number | undefined>(bill?.categoryId)
-  const [paidBy, setPaidBy] = useState<Person>(bill?.paidBy ?? 'A')
-  const [split, setSplit] = useState<Split>(bill?.split ?? 'ours')
-  const [customAText, setCustomAText] = useState(bill?.split === 'custom' ? String(bill.shareA / 100) : '')
-  const [day, setDay] = useState(bill?.dayOfMonth ?? Math.min(Number(todayISO().slice(8)), 28))
+  const [amountText, setAmountText] = useState(start?.amount ? String(start.amount / 100) : '')
+  const [categoryId, setCategoryId] = useState<number | undefined>(start?.categoryId)
+  const [paidBy, setPaidBy] = useState<Person>(start?.paidBy ?? 'A')
+  const [split, setSplit] = useState<Split>(start?.split ?? 'ours')
+  const [customAText, setCustomAText] = useState(start?.split === 'custom' && start.shareA !== undefined ? String(start.shareA / 100) : '')
+  const [day, setDay] = useState(start?.dayOfMonth ?? Math.min(Number(todayISO().slice(8)), 28))
   const [active, setActive] = useState(bill ? bill.active === 1 : true)
   // For a new bill whose day has already passed this month: add this month's now?
   const [includeThisMonth, setIncludeThisMonth] = useState(false)
@@ -44,6 +48,7 @@ export default function RecurringSheet({ bill, onClose }: { bill?: Recurring; on
       await db.recurring.add({ ...data, lastAddedMonth })
     }
     await runRecurringBills()
+    onSaved?.()
     onClose()
   }
 

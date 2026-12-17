@@ -140,3 +140,8 @@ h1 {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Diagonal stripes on the "this month so far" bar in Spending trends */
+.bar-hatch {
+  background-image: repeating-linear-gradient(135deg, rgb(255 255 255 / 0.35) 0 4px, transparent 4px 8px);
+}

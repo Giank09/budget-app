@@ -4,7 +4,8 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { BackIcon } from '../components/Icons'
 import RecurringSheet from '../components/RecurringSheet'
-import { Card } from '../components/ui'
+import { Card, Segmented } from '../components/ui'
+import { DEFAULT_ALERT_DAYS } from '../lib/alerts'
 import { db, type Recurring as R } from '../db/db'
 import { friendlyDate } from '../lib/dates'
 import { formatMoney } from '../lib/money'
@@ -30,6 +31,17 @@ export default function Recurring() {
       <p className="mb-4 text-sm text-slate-500 dark:text-slate-400">
         These are added to your transactions automatically each month on their day. Total bills: <b>{formatMoney(monthlyTotal, settings.currency)}</b> a month.
       </p>
+
+      {/* How early the Home screen warns about a bill (this phone only) */}
+      <Card className="mb-4">
+        <p className="mb-2 text-sm font-medium">🔔 Remind me on Home before a bill is due</p>
+        <Segmented
+          full
+          value={String(settings.billAlertDays ?? DEFAULT_ALERT_DAYS)}
+          onChange={(v) => db.settings.update('app', { billAlertDays: Number(v) })}
+          options={[{ value: '0', label: 'Off' }, { value: '1', label: '1 day' }, { value: '3', label: '3 days' }, { value: '5', label: '5 days' }, { value: '7', label: '1 week' }]}
+        />
+      </Card>
 
       {bills.length > 0 && (
         <Card flush className="mb-4 divide-y divide-slate-100 dark:divide-slate-800">

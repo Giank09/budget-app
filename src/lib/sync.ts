@@ -140,7 +140,7 @@ const LINKS: Partial<Record<SyncedTable, Record<string, SyncedTable>>> = {
 }
 // Fields that belong to this phone only.
 const LOCAL_ONLY = new Set(['id', 'uid', 'updatedAt', 'dirty'])
-const SETTINGS_SHARED = ['personA', 'personB', 'currency'] as const
+const SETTINGS_SHARED = ['personA', 'personB', 'currency', 'debtExtra', 'debtStrategy'] as const
 
 type Row = Synced & { id?: number | string } & Record<string, unknown>
 
@@ -212,7 +212,7 @@ async function matchPeople(changes: Change[]) {
   if (n(local.personA) === n(local.personB)) return
   if (n(local.personA) !== n(remote.personB) || n(local.personB) !== n(remote.personA)) return
   const other = <T extends string>(p: T) => (p === 'A' ? 'B' : p === 'B' ? 'A' : p) as T
-  await db.transaction('rw', [db.transactions, db.recurring, db.settlements, db.bankItems, db.incomes, db.settings], async () => {
+  await db.transaction('rw', [db.transactions, db.recurring, db.settlements, db.bankItems, db.incomes, db.debts, db.settings], async () => {
     const swapMoney = (r: { paidBy: Person; split: Split; shareA: number; shareB: number }) => {
       const a = r.shareA
       r.paidBy = other(r.paidBy)
@@ -232,6 +232,9 @@ async function matchPeople(changes: Change[]) {
     })
     await db.incomes.toCollection().modify((i) => {
       i.person = other(i.person)
+    })
+    await db.debts.toCollection().modify((d) => {
+      d.owner = other(d.owner)
     })
     await db.settings.update('app', { personA: local.personB, personB: local.personA })
   })

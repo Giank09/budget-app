@@ -38,6 +38,9 @@ export interface Settings extends Synced {
   currency: string // e.g. "USD"
   theme: 'system' | 'light' | 'dark'
   lastBackupAt?: number // time of the last backup (used for the 30-day reminder)
+  billAlertDays?: number // warn about bills this many days before they're due (default 3). This phone only.
+  debtExtra?: number // extra cents a month put toward debts on the Debt payoff screen (shared)
+  debtStrategy?: 'avalanche' | 'snowball' // which debt gets the extra money first (shared)
   createdAt: number
 }
 
@@ -176,6 +179,28 @@ export interface Income extends Synced {
   createdAt: number
 }
 
+// A credit card or loan for the Debt payoff screen. The balance is updated by hand
+// (from your statement) or with "Made a payment".
+export interface Debt extends Synced {
+  id?: number
+  name: string // e.g. "Chase Sapphire", "Car loan"
+  kind: 'card' | 'loan'
+  owner: 'A' | 'B' | 'ours'
+  balance: number // cents owed right now
+  apr: number // yearly interest rate in percent, e.g. 24.99
+  payment: number // cents you plan to pay each month
+  dueDay?: number // 1–31: the day the payment is due (used for bill alerts)
+  order: number
+  createdAt: number
+}
+
+// A repeating charge you told the Subscription finder to stop showing.
+export interface IgnoredCharge extends Synced {
+  id?: number
+  key: string // the cleaned-up merchant name (see src/lib/subscriptions.ts)
+  createdAt: number
+}
+
 // The database itself. The strings list which fields we can search/sort by quickly.
 export const db = new Dexie('our-budget') as Dexie & {
   bankItems: EntityTable<BankItem, 'id'>
@@ -189,6 +214,8 @@ export const db = new Dexie('our-budget') as Dexie & {
   groceryLists: EntityTable<GroceryList, 'id'>
   groceryItems: EntityTable<GroceryItem, 'id'>
   incomes: EntityTable<Income, 'id'>
+  debts: EntityTable<Debt, 'id'>
+  ignoredCharges: EntityTable<IgnoredCharge, 'id'>
   tombstones: EntityTable<Tombstone, 'key'>
 }
 
@@ -237,4 +264,10 @@ db.version(4).stores({
 // Version 5: monthly income. One new table; nothing else changes.
 db.version(5).stores({
   incomes: '++id, order, uid',
+})
+
+// Version 6: debt payoff and the subscription finder. Two new tables; nothing else changes.
+db.version(6).stores({
+  debts: '++id, order, uid',
+  ignoredCharges: '++id, &key, uid',
 })
